@@ -230,8 +230,8 @@ void print_local_date(time_t time){
   struct tm* timeinfo = localtime(&time);
 
   int day = timeinfo->tm_mday;
-  int month = timeinfo->tm_mon;
-  int year = timeinfo->tm_year;
+  int month = timeinfo->tm_mon + 1;
+  int year = timeinfo->tm_year + 1900;
 
   lz_print(day, 2);
   lcd.print(".");
@@ -296,7 +296,6 @@ void do_RFID(){
     DateTime now = rtc.now();
     long unixtime = now.unixtime();
     String body = "{\"uid\":\""+String(uid,HEX)+"\",\"time\":"+String(unixtime)+"}";
-    Serial.print(body);
     int httpCode = http.POST(body);
     if(httpCode > 0) {
       if(httpCode == HTTP_CODE_OK) {
