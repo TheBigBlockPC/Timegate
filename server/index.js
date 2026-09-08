@@ -12,7 +12,10 @@ app.get("/api/ping",(req, res)=>{
 
 app.post("/api/checkin",(req, res)=>{
     console.log(req.body)
-    res.status(200).send("")
+    res.status(200).json({
+        checkin: true,
+        name: "test"
+    })
 })
 
 // start server

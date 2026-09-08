@@ -20,11 +20,11 @@ Returns:
 | field | function | type |
 | - | - | - |
 | `checkin` | true if it's a checkin else it's false | bool
-| `day_begin` | begin of day as unix time | int
+| `name` | the name of the user | string
 example: 
 ``` json
 {
     "checkin":true,
-    "day_begin":12345678
+    "name":"max mostermann"
 }
 ```  

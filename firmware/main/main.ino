@@ -7,6 +7,7 @@
 #include "time.h"
 #include <HTTPClient.h>
 #include "secrets.h"
+#include <ArduinoJson.h>
 
 #if defined(ARDUINO) && ARDUINO >= 100
 #define printByte(args)  write(args);
@@ -143,47 +144,21 @@ void setup() {
   lcd.setCursor(0,1);
   lcd.print("WLAN wird verbunden");
   WiFi.begin(ssid, password);
-  //while (WiFi.status() != WL_CONNECTED) {
-  //  delay(500);
-  //  lcd.print(".");
-  //}
   lcd.clear();
   set_light(3);
 
   // Initialize NTP
-  configTime(0,0, ntpServer);//CET-1CEST,M3.5.0,M10.5.0/3
-  //setenv("TZ", "UTC0", 1);//CET-1CEST,M3.5.0/2,M10.5.0/3
-
-  // 3. Update runtime timezone data
-  //tzset();
+  configTime(0,0, ntpServer);
 }
 
 time_t convert_utc_tm_to_timestamp(struct tm *timeinfo) {
-    // 1. Save the current timezone
-    //char *old_tz = getenv("TZ");
-    //if (old_tz) old_tz = strdup(old_tz);
-
-    // 2. Force system timezone to UTC
-    //setenv("TZ", "UTC0", 1);
-    //tzset();
-
-    // 3. Convert (mktime now treats it as UTC)
     time_t utc_timestamp = mktime(timeinfo);
-
-    // 4. Restore the original timezone
-    //if (old_tz) {
-    //    setenv("TZ", old_tz, 1);
-    //    free(old_tz);
-    //} else {
-    //    unsetenv("TZ");
-    //}
-    //tzset();
-
     return utc_timestamp;
 }
 
 bool wifi_connected = false;
 bool server_online=false;
+unsigned long clear_text = 0xFFFFFFFFFFFFFFFF;
 
 unsigned long getTime() {
   struct tm timeinfo;
@@ -247,7 +222,9 @@ long next_adjust = NTP_INTERVAL;
 void show_time(){
   if(millis() > next_adjust){
     long time = getTime();
-    rtc.adjust(time);
+    if(time != 0){
+      rtc.adjust(time);
+    }
     next_adjust = millis() + NTP_INTERVAL;
   }
   DateTime now = rtc.now();
@@ -277,17 +254,12 @@ void do_RFID(){
   uid = uid << 8;
   uid |= rfid.uid.uidByte[3];
   Serial.println(uid,HEX);
-  
-  digitalWrite(BUZZER,HIGH);
-  delay(100);
-  digitalWrite(BUZZER,LOW);
 
   lcd.setCursor(0,1);
   lcd.print("                    ");
   lcd.setCursor(0,2);
   lcd.print("                    ");
-  lcd.setCursor(0,1);
-
+  
   if(wifi_connected){
     HTTPClient http;
     http.setConnectTimeout(250);
@@ -299,8 +271,32 @@ void do_RFID(){
     int httpCode = http.POST(body);
     if(httpCode > 0) {
       if(httpCode == HTTP_CODE_OK) {
-        lcd.print("");
+        JsonDocument doc;
+        DeserializationError error = deserializeJson(doc, http.getString());
+
+        String name = doc["name"];
+        bool checkin = doc["checkin"];
+        lcd.setCursor(0,1);
+        lcd.print("Hallo, ");
+        lcd.print(name);
+        lcd.setCursor(0,2);
+        if(checkin){
+          lcd.print("Status: Eingebucht");
+          digitalWrite(BUZZER,HIGH);
+          delay(100);
+          digitalWrite(BUZZER,LOW);
+          delay(50);
+          digitalWrite(BUZZER,HIGH);
+          delay(100);
+          digitalWrite(BUZZER,LOW);
+        }else{
+          lcd.print("Status: Ausgebucht");
+          digitalWrite(BUZZER,HIGH);
+          delay(500);
+          digitalWrite(BUZZER,LOW);
+        }
       }else{
+        lcd.setCursor(0,1);
         lcd.printf("Server: %i",httpCode);
       }
     } else {
@@ -309,8 +305,7 @@ void do_RFID(){
     }
     http.end();
   }
-  //lcd.print("uid: ");
-  //lcd.print(uid,HEX);
+  clear_text = millis() + 5000;
 }
 
 void do_serial(){
@@ -324,7 +319,7 @@ void do_serial(){
 }
 
 void display_wifi_status(){
-  lcd.setCursor(0,3);
+  lcd.setCursor(18,3);
   wifi_connected = WiFi.status() == WL_CONNECTED;
   if(wifi_connected){
     lcd.printByte(0);
@@ -341,7 +336,6 @@ void display_server_status(){
 
     HTTPClient http;
     http.setConnectTimeout(250);
-    //http.begin(String(SERVER_URL) + String("/api/ping"));
     http.begin(String(SERVER_URL) + String("/api/ping"));
     int httpCode = http.GET();
     if(httpCode > 0) {
@@ -356,7 +350,7 @@ void display_server_status(){
     }
     http.end();
   }
-  lcd.setCursor(1,3);
+  lcd.setCursor(19,3);
   if(server_online){
     lcd.printByte(2);
   }else{
@@ -373,6 +367,13 @@ void loop() {
   do_serial();
   while( next_loop > millis()){
     delay(100);
+  }
+  if(millis() > clear_text){
+    lcd.setCursor(0,1);
+    lcd.print("                    ");
+    lcd.setCursor(0,2);
+    lcd.print("                    ");
+    clear_text = 0xFFFFFFFFFFFFFFFF;
   }
   next_loop = millis() + 1000;
 }
