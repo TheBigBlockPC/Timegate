@@ -1,6 +1,10 @@
 const express = require('express');
+const db = require("./db")
 const os = require('os');
 const app = express();
+
+console.log(process.env.DB_HOST)
+db.init()
 app.use(express.json());
 // constants
 const PORT = 3000
@@ -11,10 +15,12 @@ app.get("/api/ping",(req, res)=>{
 })
 
 app.post("/api/checkin",(req, res)=>{
-    console.log(req.body)
+    let UID = req.body["uid"]
+    let timestamp = req.body["time"]
+    console.log(timestamp);
     res.status(200).json({
-        checkin: true,
-        name: "test"
+        checkin: req.body["uid"] == "3c840549",
+        name: UID
     })
 })
 

@@ -25,8 +25,6 @@
 #define NTP_INTERVAL 60000
 #define SERVER_CHECK_INTERVAL 10000
 #define SERVER_URL "http://192.168.61.92:3000"
-// WIFI
-
 
 // NTP server details
 const char* ntpServer = "pool.ntp.org";
