@@ -3,13 +3,14 @@ const db = require("./db")
 const os = require('os');
 const swaggerUi = require('swagger-ui-express');
 const Ajv = require("ajv");
+const auth = require("./auth");
 
 const app = express();
 const ajv = new Ajv(); // Options can be passed here if needed
 
 let paths = {}
 
-function validated_post(app, path, sumary, description, input_schema, output_schema, callback){
+function validated_post(app, path, sumary, description, input_schema, output_schema, callback, authenticate=false){
     //let name = path.split("/").slice(-1)[0]
     //let has_input_schema = typeof input_schema != undefined
     paths[path] = {
@@ -24,6 +25,11 @@ function validated_post(app, path, sumary, description, input_schema, output_sch
                     }
                 }
             },
+            security: authenticate ? [
+                {
+                    "bearerAuth": []
+                }
+            ]:undefined,
             responses:{
                 "200":{
                     content: {
@@ -39,6 +45,20 @@ function validated_post(app, path, sumary, description, input_schema, output_sch
     app.post(path,(req, res)=>{
         let body = req.body
         const valid = validate(body)
+        if(authenticate){
+            const authHeader = req.headers['authorization']
+            if (!authHeader) {
+                return res.status(401).json({ error: 'Authorization header is missing' });
+            }
+            const token = authHeader.split(' ')[1]; // Extract token (e.g., "Bearer <token>")
+            if (!token) {
+                return res.status(401).json({ error: 'Token is missing' });
+            }
+            const username = auth.get_user(token)
+            if(username == undefined){
+                return res.status(401).json({ error: 'Invallid or not authenticated token' });
+            }
+        }
         if(valid){
             callback(req,res)
         }else{
@@ -66,7 +86,7 @@ function documented_get(app, path, sumary, description, output_schema, callback)
     }
     app.get(path,callback)
 }
-console.log(process.env.DB_HOST)
+db.init()
 app.use(express.json());
 // constants
 const PORT = 3000
@@ -123,6 +143,46 @@ validated_post(
             checkin: req.body["uid"] == "3c840549",
             name: UID
         })
+        
+    }
+)
+validated_post(
+    app,
+    "/api/login","login API",
+    undefined,
+    {
+        type: "object",
+        properties: {
+            username: {
+                type: "string"
+            },
+            password: {
+                type: "string"
+            }
+        }
+    },
+    {
+        type: "object",
+        properties: {
+            JWT: {
+                type: "string",
+                description: "the authentication key for the account, handle securely"
+            }
+        }
+    },
+    (req, res)=>{
+        let name = req.body["name"]
+        let password = req.body["password"]
+        let token = auth.authenticate(name,password)
+        if(token == undefined){
+            res.status(401).json({
+                "error":"wrong username or password"
+            })
+            return
+        }
+        res.status(200).json({
+            JWT: token
+        })
     }
 )
 
@@ -134,7 +194,16 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(
     "version": "1.0.0",
     "description": ""
   },
-  "paths": paths
+  "paths": paths,
+  components:{
+    securitySchemes:{
+        bearerAuth:{
+            type: "http",
+            scheme: "bearer",
+            bearerFormat: "JWT"
+        }
+    }
+  }
 },
 {
     swaggerOptions: {
