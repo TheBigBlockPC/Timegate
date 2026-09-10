@@ -155,6 +155,7 @@ validated_post(
     undefined,
     {
         type: "object",
+        required: ["username", "password"],
         properties: {
             username: {
                 type: "string"
@@ -174,7 +175,7 @@ validated_post(
         }
     },
     (req, res)=>{
-        let name = req.body["name"]
+        let name = req.body["username"]
         let password = req.body["password"]
         let token = auth.authenticate(name,password)
         if(token == undefined){
@@ -187,6 +188,46 @@ validated_post(
             JWT: token
         })
     }
+)
+
+validated_post(
+    app,
+    "/api/create_user","creates a user",
+    undefined,
+    {
+        type: "object",
+        required: ["name", "role", "hours", "card_alias"],
+        properties: {
+            name: {
+                type: "string"
+            },
+            role: {
+                type: "string",
+                description: "status: currently unused"
+            },
+            hours: {
+                type: "integer",
+                description: "the daily work hours"
+            },
+            card_alias: {
+                type: "string"
+            }
+        }
+    },
+    {
+        type: "object",
+        properties:{
+            status:{
+                type:"string"
+            }
+        }
+    },
+    (req, res) => {
+        res.status(200).json({
+            status:"sucsessful"
+        })
+    },
+    true
 )
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(
