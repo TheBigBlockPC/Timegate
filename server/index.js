@@ -4,6 +4,7 @@ const os = require('os');
 const swaggerUi = require('swagger-ui-express');
 const Ajv = require("ajv");
 const auth = require("./auth");
+const aliases = require("./aliases");
 
 const app = express();
 const ajv = new Ajv(); // Options can be passed here if needed
@@ -138,10 +139,12 @@ validated_post(
     },(req, res)=>{
         let UID = req.body["uid"]
         let timestamp = req.body["time"]
+        let alias = aliases.generate_alias(UID)
         console.log(timestamp);
+        console.log(alias)
         res.status(200).json({
-            checkin: req.body["uid"] == "3c840549",
-            name: UID
+            checkin: true,
+            name: alias
         })
         
     }
