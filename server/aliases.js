@@ -1,5 +1,5 @@
 
-const TEMP_ALIAS_TTL = 30//60*5
+const TEMP_ALIAS_TTL = 60*5
 let temp_aliases = []
 
 function generateCrockfordBase32(length) {

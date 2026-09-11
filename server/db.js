@@ -1,4 +1,6 @@
 const mariadb = require('mariadb');
+const crypto = require('crypto');
+
 const pool = mariadb.createPool({
     host: process.env.DB_HOST,
     user: process.env.DB_USER,
@@ -6,6 +8,12 @@ const pool = mariadb.createPool({
     database: process.env.DB_DATABASE,
     connectionLimit: 5
 });
+
+function hash_password(password){
+    return crypto.createHash('sha256')
+        .update(password)
+        .digest('hex');
+}
 
 async function init(){
     pool.execute(
@@ -25,8 +33,37 @@ async function init(){
     )
 }
 
+async function create_user(name,card_id){
+    const user_id = crypto.randomUUID()
+    const password_hash = hash_password(process.env.DEFAULT_PASSWORD)
 
+    try {
+        await pool.execute(
+            "INSERT INTO Users (UserID, Name, CardID, PasswordHash) "+
+            "VALUES (?,?,?,UNHEX(?))",
+            [user_id,name,card_id,password_hash]
+        )
+        return user_id
+    } catch {
+        return undefined
+    }
+}
+async function login(username,password) {
+    const password_hash = hash_password(password)
+    let res = await pool.query(
+        "SELECT EXISTS("+
+        "SELECT * FROM Users "+
+        "WHERE Name=? "+
+        "AND PasswordHash=UNHEX(?)"+
+        ") AS Status",
+        [username,password_hash]
+    )
+    let found_account = res[0].Status == 1
+    return found_account
+}
 
 module.exports = {
-    init
+    init,
+    create_user,
+    login
 }

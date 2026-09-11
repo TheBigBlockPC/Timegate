@@ -46,6 +46,7 @@ function validated_post(app, path, sumary, description, input_schema, output_sch
     app.post(path,(req, res)=>{
         let body = req.body
         const valid = validate(body)
+        let username = undefined
         if(authenticate){
             const authHeader = req.headers['authorization']
             if (!authHeader) {
@@ -55,25 +56,30 @@ function validated_post(app, path, sumary, description, input_schema, output_sch
             if (!token) {
                 return res.status(401).json({ error: 'Token is missing' });
             }
-            const username = auth.get_user(token)
+            username = auth.get_user(token)
             if(username == undefined){
                 return res.status(401).json({ error: 'Invallid or not authenticated token' });
             }
         }
         if(valid){
-            callback(req,res)
+            callback(req,res,username)
         }else{
             res.status(400).json(validate.errors)
         }
     })
 }
-function documented_get(app, path, sumary, description, output_schema, callback){
+function documented_get(app, path, sumary, description, output_schema, callback, authenticate=false){
     //let name = path.split("/").slice(-1)[0]
     //let has_input_schema = typeof input_schema != undefined
     paths[path] = {
         "get":{
             sumary: sumary,
             description: ((typeof description == "undefined") ? sumary : description),
+            security: authenticate ? [
+                {
+                    "bearerAuth": []
+                }
+            ]:undefined,
             responses:{
                 "200":{
                     content: {
@@ -85,7 +91,25 @@ function documented_get(app, path, sumary, description, output_schema, callback)
             }
         }
     }
-    app.get(path,callback)
+    app.get(path,(req,res)=>{
+        
+        let username = undefined
+        if(authenticate){
+            const authHeader = req.headers['authorization']
+            if (!authHeader) {
+                return res.status(401).json({ error: 'Authorization header is missing' });
+            }
+            const token = authHeader.split(' ')[1]; // Extract token (e.g., "Bearer <token>")
+            if (!token) {
+                return res.status(401).json({ error: 'Token is missing' });
+            }
+            username = auth.get_user(token)
+            if(username == undefined){
+                return res.status(401).json({ error: 'Invallid or not authenticated token' });
+            }
+        }
+        callback(req,res,username)
+    })
 }
 db.init()
 app.use(express.json());
@@ -105,7 +129,6 @@ documented_get(
         res.status(200).send("")
     }
 )
-
 validated_post(
     app, "/api/checkin",
     "A MCU only API endpoint for checking in",
@@ -174,10 +197,10 @@ validated_post(
             }
         }
     },
-    (req, res)=>{
+    async (req, res)=>{
         let name = req.body["username"]
         let password = req.body["password"]
-        let token = auth.authenticate(name,password)
+        let token = await auth.authenticate(name,password)
         if(token == undefined){
             res.status(401).json({
                 "error":"wrong username or password"
@@ -189,7 +212,6 @@ validated_post(
         })
     }
 )
-
 validated_post(
     app,
     "/api/create_user","creates a user",
@@ -217,14 +239,42 @@ validated_post(
     {
         type: "object",
         properties:{
-            status:{
-                type:"string"
+            sucsessful:{
+                type:"boolean"
             }
         }
     },
     (req, res) => {
+        let name = req.body["name"]
+        let card_alias = req.body["card_alias"]
+        let card_id = aliases.resolve_alias(card_alias)
+        if(card_id == undefined){
+            res.status(200).json({
+                sucsessful:false
+            })
+        }
+        db.create_user(name,card_id)
         res.status(200).json({
-            status:"sucsessful"
+            sucsessful:true
+        })
+    },
+    true
+)
+documented_get(
+    app,
+    "/api/get_username","gets the username",
+    undefined,
+    {
+        type:"object",
+        properties:{
+            name:{
+                type:"string"
+            }
+        }
+    },
+    (req,res,username)=>{
+        res.status(200).json({
+            name:username
         })
     },
     true
