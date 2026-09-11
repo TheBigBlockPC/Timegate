@@ -62,8 +62,24 @@ async function login(username,password) {
     return found_account
 }
 
+async function get_User_from_card(card_id){
+    let res = await pool.query(
+        "SELECT UserID, Name FROM Users "+
+        "WHERE CardID=?",
+        [card_id]
+    )
+    if(res.length == 0){
+        return undefined
+    }
+    return {
+        uid: res[0]["UserID"],
+        name: res[0]["Name"]
+    }
+}
+
 module.exports = {
     init,
     create_user,
-    login
+    login,
+    get_User_from_card
 }

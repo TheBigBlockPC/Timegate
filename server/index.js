@@ -159,16 +159,25 @@ validated_post(
                 description: "the name"
             }
         }
-    },(req, res)=>{
-        let UID = req.body["uid"]
+    },async (req, res)=>{
+        let card_id = req.body["uid"]
         let timestamp = req.body["time"]
-        let alias = aliases.generate_alias(UID)
-        console.log(timestamp);
-        console.log(alias)
-        res.status(200).json({
-            checkin: true,
-            name: alias
-        })
+        let user_data = await db.get_User_from_card(card_id)
+        if(user_data == undefined){
+            let alias = aliases.generate_alias(card_id)
+            console.log(timestamp);
+            console.log(alias)
+            res.status(200).json({
+                checkin: true,
+                name: alias
+            })
+        }else{
+            console.log(timestamp);
+            res.status(200).json({
+                checkin: true,
+                name: user_data.name
+            })
+        }
         
     }
 )
