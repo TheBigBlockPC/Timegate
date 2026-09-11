@@ -26,6 +26,8 @@
 #define SERVER_CHECK_INTERVAL 10000
 #define SERVER_URL "http://192.168.61.92:3000"
 
+#define BACKLIGHT_ON_MS 30000
+
 // NTP server details
 const char* ntpServer = "pool.ntp.org";
 
@@ -106,6 +108,15 @@ void setTimezone(String timezone){
   tzset();
 }
 
+long turnoff_backlight = 0;
+bool display_on = true;
+void turn_on_display(){
+  turnoff_backlight = millis() + BACKLIGHT_ON_MS;
+  display_on = true;
+  lcd.backlight();
+  lcd.display();
+}
+
 void setup() {
   Serial.begin(9600);
 
@@ -125,7 +136,7 @@ void setup() {
   lcd.createChar(1, no_wifi);
   lcd.createChar(2, server);
   lcd.createChar(3, no_server);
-  lcd.backlight();
+  turn_on_display();
   lcd.clear();
   lcd.setCursor(0,0);
   lcd.print("Startet");
@@ -147,6 +158,7 @@ void setup() {
 
   // Initialize NTP
   configTime(0,0, ntpServer);
+  turnoff_backlight = millis() + 5000;
 }
 
 time_t convert_utc_tm_to_timestamp(struct tm *timeinfo) {
@@ -251,6 +263,9 @@ void do_RFID(){
   uid |= rfid.uid.uidByte[2];
   uid = uid << 8;
   uid |= rfid.uid.uidByte[3];
+  
+  turn_on_display();
+
   Serial.println(uid,HEX);
 
   lcd.setCursor(0,1);
@@ -281,11 +296,11 @@ void do_RFID(){
         if(checkin){
           lcd.print("Status: Eingebucht");
           digitalWrite(BUZZER,HIGH);
-          delay(100);
+          delay(200);
           digitalWrite(BUZZER,LOW);
-          delay(50);
-          digitalWrite(BUZZER,HIGH);
           delay(100);
+          digitalWrite(BUZZER,HIGH);
+          delay(200);
           digitalWrite(BUZZER,LOW);
         }else{
           lcd.print("Status: Ausgebucht");
@@ -372,6 +387,11 @@ void loop() {
     lcd.setCursor(0,2);
     lcd.print("                    ");
     clear_text = 0xFFFFFFFFFFFFFFFF;
+  }
+  if(millis() > turnoff_backlight && display_on){
+    display_on = false;
+    lcd.noBacklight();
+    lcd.noDisplay();
   }
   next_loop = millis() + 1000;
 }
