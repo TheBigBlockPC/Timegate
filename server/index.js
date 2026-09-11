@@ -172,9 +172,11 @@ validated_post(
                 name: alias
             })
         }else{
+            let checkin = !(await db.get_checkin_state(user_data.uid))
+            db.add_checkin_event(user_data.uid,timestamp,checkin)
             console.log(timestamp);
             res.status(200).json({
-                checkin: true,
+                checkin: checkin,
                 name: user_data.name
             })
         }

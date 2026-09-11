@@ -77,9 +77,31 @@ async function get_User_from_card(card_id){
     }
 }
 
+async function get_checkin_state(user_id){
+    let res = await pool.query(
+        "SELECT Checkin FROM Checkin "+
+        "WHERE UserID=? "+
+        "ORDER BY Timestamp DESC",
+        [user_id]
+    )
+    if(res.length == 0){
+        return false
+    }
+    return res[0]["Checkin"]
+}
+async function add_checkin_event(user_id, timestamp, checkin){
+    pool.execute(
+        "INSERT INTO Checkin (UserID, Timestamp, Checkin) "+
+        "VALUES (?, FROM_UNIXTIME(?), ?)",
+        [user_id, timestamp, checkin]
+    )
+}
+
 module.exports = {
     init,
     create_user,
     login,
-    get_User_from_card
+    get_User_from_card,
+    get_checkin_state,
+    add_checkin_event
 }
