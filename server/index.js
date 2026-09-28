@@ -11,11 +11,21 @@ const ajv = new Ajv(); // Options can be passed here if needed
 
 let paths = {}
 
-function validated_post(app, path, sumary, description, input_schema, output_schema, callback, authenticate=false){
+let error_schema = {
+    type: "object",
+    properties: {
+        error: {
+            type:"string"
+        }
+    }
+}
+
+function validated_post(app, path, sumary, description, tag, input_schema, output_schema, callback, authenticate=false){
     //let name = path.split("/").slice(-1)[0]
     //let has_input_schema = typeof input_schema != undefined
     paths[path] = {
         "post":{
+            tags: [tag],
             sumary: sumary,
             description: ((typeof description == "undefined") ? sumary : description),
             requestBody: {
@@ -38,7 +48,14 @@ function validated_post(app, path, sumary, description, input_schema, output_sch
                             schema: output_schema
                         }
                     }
-                }
+                },
+                "401": authenticate ? {
+                    content: {
+                        "application/json": {
+                            schema: error_schema
+                        }
+                    }
+                } : undefined
             }
         }
     }
@@ -68,11 +85,12 @@ function validated_post(app, path, sumary, description, input_schema, output_sch
         }
     })
 }
-function documented_get(app, path, sumary, description, output_schema, callback, authenticate=false){
+function documented_get(app, path, sumary, description, tag, output_schema, callback, authenticate=false){
     //let name = path.split("/").slice(-1)[0]
     //let has_input_schema = typeof input_schema != undefined
     paths[path] = {
         "get":{
+            tags: [tag],
             sumary: sumary,
             description: ((typeof description == "undefined") ? sumary : description),
             security: authenticate ? [
@@ -87,7 +105,14 @@ function documented_get(app, path, sumary, description, output_schema, callback,
                             schema: output_schema
                         }
                     }
-                }
+                },
+                "401": authenticate ? {
+                    content: {
+                        "application/json": {
+                            schema: error_schema
+                        }
+                    }
+                } : undefined
             }
         }
     }
@@ -121,6 +146,7 @@ documented_get(
     app,"/api/ping",
     "a ping endpoint",
     undefined,
+    "MCU",
     {
         tyoe: "string",
         description: "a empty string"
@@ -133,6 +159,7 @@ validated_post(
     app, "/api/checkin",
     "A MCU only API endpoint for checking in",
     undefined,
+    "MCU",
     {
         type:"object",
         required: ["uid", "time"],
@@ -187,6 +214,7 @@ validated_post(
     app,
     "/api/login","login API",
     undefined,
+    "frontend",
     {
         type: "object",
         required: ["username", "password"],
@@ -227,6 +255,7 @@ validated_post(
     app,
     "/api/create_user","creates a user",
     undefined,
+    "admin",
     {
         type: "object",
         required: ["name", "role", "hours", "card_alias"],
@@ -275,6 +304,7 @@ documented_get(
     app,
     "/api/get_username","gets the username",
     undefined,
+    "frontend",
     {
         type:"object",
         properties:{
@@ -291,24 +321,61 @@ documented_get(
     true
 )
 
+validated_post(
+    app,
+    "/api/checkins", "gives the timestamped checkins/outs",
+    undefined,
+    "frontend",
+    {
+        type:"object",
+        properties: {
+            timestamp:{
+                type:"number"
+            }
+        }
+    },
+    {
+        type:"array",
+        items:{
+            type:"object",
+            properties: {
+                "Timestamp":{
+                    type: "number"
+                },
+                "Checkin":{
+                    type: "boolean"
+                }
+            }
+        }
+    },
+    async (req,res,username)=>{
+        let timestamp = req.body["timestamp"]
+        let date = new Date(timestamp);//new Date(2026,8,28,0,0,0,0);
+        let UserID = await db.get_userid_from_name(username)
+        let db_response = await db.get_checkins(UserID,date.getTime());
+        res.status(200).json(db_response)
+    },
+    true
+)
+
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(
 {
-  "openapi": "3.0.3",
-  "info": {
-    "title": "Timagate API",
-    "version": "1.0.0",
-    "description": ""
-  },
-  "paths": paths,
-  components:{
-    securitySchemes:{
-        bearerAuth:{
-            type: "http",
-            scheme: "bearer",
-            bearerFormat: "JWT"
+    "openapi": "3.0.3",
+    "info": {
+        "title": "Timagate API",
+        "version": "1.0.0",
+        "description": ""
+    },
+    "paths": paths,
+    components:{
+        securitySchemes:{
+            bearerAuth:{
+                type: "http",
+                scheme: "bearer",
+                bearerFormat: "JWT"
+            }
         }
     }
-  }
 },
 {
     swaggerOptions: {
@@ -333,6 +400,8 @@ function getLocalIP() {
 }
 
 app.listen(PORT,"0.0.0.0", () => {
+    //let date = new Date(2026,8,28,0,0,0,0);
+    //db.get_checkins("9cc86fc8-b9be-436d-aba9-e6015bfdf27b",date.getTime());
     const ip = getLocalIP();
     console.log(`Server running at:`);
     console.log(`    Local:     https://localhost:${PORT}`);

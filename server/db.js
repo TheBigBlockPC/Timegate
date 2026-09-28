@@ -97,11 +97,42 @@ async function add_checkin_event(user_id, timestamp, checkin){
     )
 }
 
+async function get_checkins(user_id, date_val){
+    let date = new Date(date_val);
+    let next_day =  new Date(date.getTime() + 1 * 24 * 60 * 60 * 1000);
+    let res = await pool.query(
+        " SELECT Timestamp, Checkin FROM Checkin " +
+        "WHERE UserID = ? "+
+        "AND Timestamp BETWEEN ? and ?;",
+        [user_id,date,next_day]
+    )
+
+    let parsed_res = []
+    res.forEach(element => {
+        let checkin_date = new Date(element.Timestamp);
+        parsed_res.push({
+            Timestamp: checkin_date.getTime(),
+            Checkin: element.Checkin == 1
+        })
+    });
+    return parsed_res;
+}
+
+async function get_userid_from_name(name) {
+    let res = await pool.query(
+        "SELECT UserID from Users where Name=?;",
+        [name]
+    )
+    return res[0].UserID;
+}
+
 module.exports = {
     init,
     create_user,
     login,
     get_User_from_card,
     get_checkin_state,
-    add_checkin_event
+    add_checkin_event,
+    get_checkins,
+    get_userid_from_name
 }
