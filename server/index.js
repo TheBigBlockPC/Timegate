@@ -1,4 +1,5 @@
 const express = require('express');
+const cors = require('cors');
 const db = require("./db")
 const os = require('os');
 const swaggerUi = require('swagger-ui-express');
@@ -8,6 +9,8 @@ const aliases = require("./aliases");
 
 const app = express();
 const ajv = new Ajv(); // Options can be passed here if needed
+
+app.use(cors());
 
 let paths = {}
 

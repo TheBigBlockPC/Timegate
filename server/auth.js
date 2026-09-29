@@ -6,7 +6,7 @@ const server_secret = "super-secret-key"
 async function authenticate(username,password){
     
     let found_account = await db.login(username,password)
-    if(!found_account && username != "admin" && password != "admin") return undefined // replace with actual auth code
+    if(!found_account && !(username == "admin" && password == "admin")) return undefined // replace with actual auth code
     let payload = { user: username }
     const token = jwt.sign(payload, server_secret, { expiresIn: '1h' });
     return token
