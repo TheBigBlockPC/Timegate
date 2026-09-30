@@ -2,9 +2,8 @@ import * as React from 'react';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import Box from '@mui/material/Box';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { LocalizationProvider } from '@mui/x-date-pickers';
+import {Dashboard} from './dashboard'
+
 function CustomTabPanel(props) {
   const { children, value, index, ...other } = props;
 
@@ -46,10 +45,7 @@ export function MainUI() {
         </Tabs>
       </Box>
       <CustomTabPanel value={value} index={0}>
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <DatePicker label="Basic date picker" />
-        </LocalizationProvider>
-        
+        <Dashboard></Dashboard>
       </CustomTabPanel>
       <CustomTabPanel value={value} index={1}>
         Item Two
