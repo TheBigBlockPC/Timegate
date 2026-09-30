@@ -3,6 +3,7 @@ import CssBaseline from '@mui/material/CssBaseline';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import {Login} from './login'
 import { MainUI } from './main_ui'
+import { getJWT } from './state'
 const theme = createTheme({
   colorSchemes: {
     dark: true,
@@ -10,11 +11,19 @@ const theme = createTheme({
 });
 
 function App() {
+  const [jwt,setJwt] = React.useState(null)
+  React.useEffect(()=>{
+    setInterval(()=>{
+      setJwt(getJWT())
+    },100);
+
+  },[])
   return <ThemeProvider theme={theme}>
     <CssBaseline />
     <main>
-      {/*<Login></Login>*/}
-      <MainUI></MainUI>
+      {
+        jwt != null ? <MainUI></MainUI> :<Login></Login>
+      }
     </main>
   </ThemeProvider>;
 }

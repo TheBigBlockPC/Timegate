@@ -13,7 +13,7 @@ import Typography from '@mui/material/Typography';
 import Stack from '@mui/material/Stack';
 import MuiCard from '@mui/material/Card';
 import { styled } from '@mui/material/styles';
-
+import { setJWT } from './state'
 const API_base = "http://192.168.61.92:3000/api"
 
 const Card = styled(MuiCard)(({ theme }) => ({
@@ -76,16 +76,16 @@ export function Login() {
     setLoading(false);*/
 
     fetch(`${API_base}/login`, {
-    cache: "no-store",
-    method: "POST",
-    headers: {
-        "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-        username: data.get("name"),
-        password: data.get("password"),
-    }),
-})
+      cache: "no-store",
+      method: "POST",
+      headers: {
+          "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+          username: data.get("name"),
+          password: data.get("password"),
+      }),
+  })
     .then(async (res) => {
         if (!res.ok) {
             if(res.status == 401){
@@ -101,7 +101,7 @@ export function Login() {
         return res.json();
     })
     .then((responseData) => {
-        console.log(responseData);
+        setJWT(responseData["JWT"])
     })
     .catch((err) => {
         console.error(err);

@@ -10,6 +10,7 @@ import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
+import { getJWT } from './state'
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
@@ -48,21 +49,7 @@ function createData(
 ];*/
 const API_base = "http://192.168.61.92:3000/api"
 async function load_table(setRows,timestamp){
-    let login_res = await fetch(`${API_base}/login`, {
-        cache: "no-store",
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-            username: "test",
-            password: "aA1234Aa",
-        })
-    })
-    if(!login_res.ok) return
-    let JWT = (await login_res.json())["JWT"]
-
-    
+    let JWT = getJWT()
 
     let checkins_res = await fetch(`${API_base}/checkins`, {
         cache: "no-store",
@@ -81,7 +68,10 @@ async function load_table(setRows,timestamp){
     checkins.forEach(element => {
         let timestamp_obj = new Date(element.Timestamp)
         if(!rows[row]){
-            rows[row] = {}
+            rows[row] = {
+                start: "-",
+                end: "-"
+            }
         }
         if(element.Checkin){
             rows[row]["start"] = timestamp_obj.toLocaleString(undefined,{
