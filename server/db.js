@@ -51,15 +51,13 @@ async function create_user(name,card_id){
 async function login(username,password) {
     const password_hash = hash_password(password)
     let res = await pool.query(
-        "SELECT EXISTS("+
-        "SELECT * FROM Users "+
+        "SELECT UserID FROM Users "+
         "WHERE Name=? "+
-        "AND PasswordHash=UNHEX(?)"+
-        ") AS Status",
+        "AND PasswordHash=UNHEX(?)",
         [username,password_hash]
     )
-    let found_account = res[0].Status == 1
-    return found_account
+    if(res.length == 0) return null
+    return res[0].UserID
 }
 
 async function get_User_from_card(card_id){
@@ -103,7 +101,8 @@ async function get_checkins(user_id, date_val){
     let res = await pool.query(
         " SELECT Timestamp, Checkin FROM Checkin " +
         "WHERE UserID = ? "+
-        "AND Timestamp BETWEEN ? and ?;",
+        "AND Timestamp BETWEEN ? and ? "+
+        "ORDER BY Timestamp ASC",
         [user_id,date,next_day]
     )
 

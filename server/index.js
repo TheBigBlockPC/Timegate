@@ -10,6 +10,30 @@ const aliases = require("./aliases");
 const app = express();
 const ajv = new Ajv(); // Options can be passed here if needed
 
+const fs = require('fs');
+
+function getMacFromIp(targetIp) {
+  try {
+    // Read the Linux kernel's ARP table directly
+    const arpCache = fs.readFileSync('/proc/net/arp', 'utf8');
+    const lines = arpCache.split('\n');
+
+    for (let i = 1; i < lines.length; i++) {
+      // Split by whitespace
+      const columns = lines[i].split(/\s+/);
+      
+      // columns[0] = IP address, columns[3] = MAC address
+      if (columns[0] === targetIp) {
+        const mac = columns[3];
+        return mac !== '00:00:00:00:00:00' ? mac : null;
+      }
+    }
+  } catch (err) {
+    console.error('Error reading ARP cache:', err.message);
+  }
+  return null;
+}
+
 app.use(cors());
 
 let paths = {}
@@ -193,6 +217,8 @@ validated_post(
         let card_id = req.body["uid"]
         let timestamp = req.body["time"]
         let user_data = await db.get_User_from_card(card_id)
+
+        console.log(getMacFromIp(req.socket.remoteAddress ))
         if(user_data == undefined){
             let alias = aliases.generate_alias(card_id)
             console.log(timestamp);

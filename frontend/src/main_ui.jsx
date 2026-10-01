@@ -3,7 +3,7 @@ import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import Box from '@mui/material/Box';
 import {Dashboard} from './dashboard'
-
+import {AdminDashboard} from './admin_dashboard'
 function CustomTabPanel(props) {
   const { children, value, index, ...other } = props;
 
@@ -40,15 +40,15 @@ export function MainUI() {
       <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
         <Tabs value={value} onChange={handleChange} aria-label="basic tabs example">
           <Tab label="Dashboard" {...a11yProps(0)} />
-          <Tab label="Item Two" {...a11yProps(1)} />
-          <Tab label="Item Three" {...a11yProps(2)} />
+          <Tab label="Admin Dashboard" {...a11yProps(1)} />
+          <Tab label="Accounts Dashboard" {...a11yProps(2)} />
         </Tabs>
       </Box>
       <CustomTabPanel value={value} index={0}>
         <Dashboard></Dashboard>
       </CustomTabPanel>
       <CustomTabPanel value={value} index={1}>
-        Item Two
+        <AdminDashboard></AdminDashboard>
       </CustomTabPanel>
       <CustomTabPanel value={value} index={2}>
         Item Three
