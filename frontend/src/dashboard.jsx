@@ -50,6 +50,16 @@ function createData(
 const API_base = "http://192.168.61.92:3000/api"
 async function load_table(setRows,timestamp){
     let JWT = getJWT()
+    let uid_res = await fetch(`${API_base}/get_userid`, {
+        cache: "no-store",
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json",
+            'Authorization': 'Bearer '+JWT
+        }
+    })
+    if(!uid_res.ok) return
+    let uid = (await uid_res.json())["id"]
 
     let checkins_res = await fetch(`${API_base}/checkins`, {
         cache: "no-store",
@@ -59,7 +69,8 @@ async function load_table(setRows,timestamp){
             'Authorization': 'Bearer '+JWT
         },
         body: JSON.stringify({
-            timestamp: timestamp
+            timestamp: timestamp,
+            user_id: uid
         })
     })
     let checkins = await checkins_res.json()
@@ -114,8 +125,8 @@ export function Dashboard(){
       <Table sx={{ minWidth: 700 }} aria-label="customized table">
         <TableHead>
           <TableRow>
-            <StyledTableCell align="center">Start</StyledTableCell>
-            <StyledTableCell align="center">Ende</StyledTableCell>
+            <StyledTableCell align="center">Kommen</StyledTableCell>
+            <StyledTableCell align="center">Gehen</StyledTableCell>
           </TableRow>
         </TableHead>
         <TableBody>

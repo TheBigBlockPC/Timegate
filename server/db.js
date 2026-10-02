@@ -124,7 +124,12 @@ async function get_userid_from_name(name) {
     )
     return res[0].UserID;
 }
-
+async function get_all_users(name) {
+    let res = await pool.query(
+        "SELECT UserID, Name from Users;"
+    )
+    return res;
+}
 module.exports = {
     init,
     create_user,
@@ -133,5 +138,6 @@ module.exports = {
     get_checkin_state,
     add_checkin_event,
     get_checkins,
-    get_userid_from_name
+    get_userid_from_name,
+    get_all_users
 }

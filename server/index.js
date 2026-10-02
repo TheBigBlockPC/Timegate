@@ -357,9 +357,13 @@ validated_post(
     "frontend",
     {
         type:"object",
+        required: ["timestamp","user_id"],
         properties: {
             timestamp:{
                 type:"number"
+            },
+            user_id:{
+                type:"string"
             }
         }
     },
@@ -379,11 +383,37 @@ validated_post(
     },
     async (req,res,uid)=>{
         let timestamp = req.body["timestamp"]
+        let user_id = req.body["user_id"]
         let date = new Date(timestamp);//new Date(2026,8,28,0,0,0,0);
-        let db_response = await db.get_checkins(uid,date.getTime());
+        let db_response = await db.get_checkins(user_id,date.getTime());
         res.status(200).json(db_response)
     },
     true
+)
+
+documented_get(
+    app,
+    "/api/get_users","gets all users",
+    undefined,
+    "admin",
+    {
+        type:"array",
+        items:{
+            type:"object",
+            properties: {
+                "UserID":{
+                    type: "string"
+                },
+                "Name":{
+                    type: "string"
+                }
+            }
+        }
+    },
+    async (req,res,uid) => {
+        let data = await db.get_all_users()
+        res.status(200).json(data)
+    }
 )
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(

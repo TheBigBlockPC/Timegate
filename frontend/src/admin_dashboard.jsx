@@ -35,15 +35,77 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
     border: 0,
   },
 }));
-
+/*
 let rows = [
     {name: "test", timeframe:"07:00 - Jetzt", present:true},
     {name: "test", timeframe:"07:00 - Jetzt", present:false}
-]
+]*/
+const API_base = "http://192.168.61.92:3000/api"
+async function load_table(setRows){
+  let JWT = getJWT()
+  let users_res = await fetch(`${API_base}/get_users`, {
+      cache: "no-store",
+      method: "GET",
+      headers: {
+          "Content-Type": "application/json",
+          'Authorization': 'Bearer '+JWT
+      }
+  })
+  let users = await users_res.json()
+
+  let rows = []
+
+  let current_date = new Date()
+  let date = new Date(current_date.getFullYear(),current_date.getMonth(),current_date.getDate(),0,0,0,0)
+        
+  for(let i=0;i < users.length;i++){
+    let user_entry = users[i]
+    let checkins_res = await fetch(`${API_base}/checkins`, {
+        cache: "no-store",
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            'Authorization': 'Bearer '+JWT
+        },
+        body: JSON.stringify({
+            timestamp: date.getTime(),
+            user_id: user_entry.UserID
+        })
+    })
+    let checkins = await checkins_res.json()
+    let last_checkin_entry = checkins.slice(-1)[0]
+    let last_checkin_state = last_checkin_entry.Checkin
+
+    let timestamp_start = new Date(checkins[0].Timestamp)
+
+    let timestamp_end = new Date(last_checkin_entry.Timestamp)
+
+    let timeframe_start_string = timestamp_start.toLocaleString(undefined,{
+        hour:"2-digit",
+        minute:"2-digit"
+    })
+    let timeframe_end_string = timestamp_end.toLocaleString(undefined,{
+        hour:"2-digit",
+        minute:"2-digit"
+    })
+    console.log(checkins)
+    rows.push({
+      name: user_entry.Name,
+      timeframe: (
+        (checkins[0].Checkin ? timeframe_start_string : "N/A") + 
+        " - " +
+        (last_checkin_state ? "jetzt" : timeframe_end_string)
+      ),
+      present:last_checkin_state
+    })
+  }
+  setRows(rows)
+}
 export function AdminDashboard(){
     //const [date, setDate] = React.useState(null);
-    //const [rows, setRows] = React.useState([])
+    const [rows, setRows] = React.useState([])
     React.useEffect(()=>{
+      load_table(setRows)
         //let current_date = new Date()
         //let date = new Date(current_date.getFullYear(),current_date.getMonth(),current_date.getDate(),0,0,0,0)
         //load_table(setRows,date.getTime());
