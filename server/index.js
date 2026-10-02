@@ -269,7 +269,7 @@ validated_post(
         let name = req.body["username"]
         let password = req.body["password"]
         let token = await auth.authenticate(name,password)
-        if(token == undefined){
+        if(token == null){
             res.status(401).json({
                 "error":"wrong username or password"
             })
