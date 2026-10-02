@@ -90,7 +90,7 @@ function validated_post(app, path, sumary, description, tag, input_schema, outpu
     app.post(path,(req, res)=>{
         let body = req.body
         const valid = validate(body)
-        let username = undefined
+        let uid = undefined
         if(authenticate){
             const authHeader = req.headers['authorization']
             if (!authHeader) {
@@ -100,13 +100,13 @@ function validated_post(app, path, sumary, description, tag, input_schema, outpu
             if (!token) {
                 return res.status(401).json({ error: 'Token is missing' });
             }
-            username = auth.get_user(token)
-            if(username == undefined){
+            uid = auth.get_user(token)
+            if(uid == undefined){
                 return res.status(401).json({ error: 'Invallid or not authenticated token' });
             }
         }
         if(valid){
-            callback(req,res,username)
+            callback(req,res,uid)
         }else{
             res.status(400).json(validate.errors)
         }
@@ -331,20 +331,20 @@ validated_post(
 )
 documented_get(
     app,
-    "/api/get_username","gets the username",
+    "/api/get_userid","gets the userid",
     undefined,
     "frontend",
     {
         type:"object",
         properties:{
-            name:{
+            id:{
                 type:"string"
             }
         }
     },
-    (req,res,username)=>{
+    (req,res,uid)=>{
         res.status(200).json({
-            name:username
+            id:uid
         })
     },
     true
@@ -377,11 +377,10 @@ validated_post(
             }
         }
     },
-    async (req,res,username)=>{
+    async (req,res,uid)=>{
         let timestamp = req.body["timestamp"]
         let date = new Date(timestamp);//new Date(2026,8,28,0,0,0,0);
-        let UserID = await db.get_userid_from_name(username)
-        let db_response = await db.get_checkins(UserID,date.getTime());
+        let db_response = await db.get_checkins(uid,date.getTime());
         res.status(200).json(db_response)
     },
     true
