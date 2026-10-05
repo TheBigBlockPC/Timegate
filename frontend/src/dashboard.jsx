@@ -11,6 +11,82 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
 import { getJWT } from './state'
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+
+import dayjs from 'dayjs';
+import isBetweenPlugin from 'dayjs/plugin/isBetween';
+import { DateCalendar } from '@mui/x-date-pickers/DateCalendar';
+import { PickerDay } from '@mui/x-date-pickers/PickerDay';
+
+import Popover from '@mui/material/Popover';
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+
+import KeyboardArrowLeftIcon from '@mui/icons-material/KeyboardArrowLeft';
+import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
+
+import {getCalenderWeekFromDay,getCalenderWeekStart} from './time_handling'
+dayjs.extend(isBetweenPlugin);
+
+const CustomPickerDay = styled(PickerDay, {
+  shouldForwardProp: (prop) => prop !== 'isSelected' && prop !== 'isHovered',
+})(({ theme, isSelected, isHovered, day }) => ({
+  '--PickerDay-horizontalMargin': 0,
+  // Ensures the day increases width, accounting for the padding, matching the width of the week number cell
+  boxSizing: 'content-box',
+  paddingLeft: '2px',
+  paddingRight: '2px',
+  borderRadius: 0,
+  ...(isSelected && {
+    backgroundColor: theme.palette.primary.main,
+    color: theme.palette.primary.contrastText,
+    '&:hover, &:focus': {
+      backgroundColor: theme.palette.primary.main,
+    },
+  }),
+  ...(isHovered && {
+    backgroundColor: theme.palette.primary.light,
+    '&:hover, &:focus': {
+      backgroundColor: theme.palette.primary.light,
+    },
+    ...theme.applyStyles('dark', {
+      backgroundColor: theme.palette.primary.dark,
+      '&:hover, &:focus': {
+        backgroundColor: theme.palette.primary.dark,
+      },
+    }),
+  }),
+  ...(day.day() === 0 && {
+    borderTopLeftRadius: '50%',
+    borderBottomLeftRadius: '50%',
+  }),
+  ...(day.day() === 6 && {
+    borderTopRightRadius: '50%',
+    borderBottomRightRadius: '50%',
+  }),
+}));
+
+const isInSameWeek = (dayA, dayB) => {
+  if (dayB == null) {
+    return false;
+  }
+
+  return dayA.isSame(dayB, 'week');
+};
+
+function Day(props) {
+  const { day, selectedDay, hoveredDay, ...other } = props;
+
+  return (
+    <CustomPickerDay
+      {...other}
+      day={day}
+      selected={false}
+      isSelected={isInSameWeek(day, selectedDay)}
+      isHovered={isInSameWeek(day, hoveredDay)}
+    />
+  );
+}
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
@@ -32,21 +108,6 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
   },
 }));
 
-function createData(
-    start,
-    end,
-) {
-  return { start, end };
-}
-
-
-/*const rows = [
-  createData((new Date()).toLocaleString(undefined,{
-    hour:"2-digit",
-    minute:"2-digit"
-  }),"0:00"),
-  createData("0:00","0:00")
-];*/
 const API_base = "http://192.168.61.92:3000/api"
 async function load_table(setRows,timestamp){
     let JWT = getJWT()
@@ -100,7 +161,142 @@ async function load_table(setRows,timestamp){
     setRows(rows)
 }
 
+function WeekPicker({timestamp_value,onChange}){
+    const [hoveredDay, setHoveredDay] = React.useState(null);
+    const [value, setValue] = React.useState(dayjs(timestamp_value));
+    return <DateCalendar
+      value={value}
+      onChange={(newValue) => {
+        setValue(newValue)
+        let date = newValue.toDate()
+        let calenderWeek = getCalenderWeekFromDay(
+          date.getFullYear(),
+          date.getMonth()+1,
+          date.getDate()
+        )
+        onChange(calenderWeek.calenderWeek,calenderWeek.year)
+      }}
+      showDaysOutsideCurrentMonth
+      displayWeekNumber
+      slots={{ day: Day }}
+      slotProps={{
+        day: (ownerState) => ({
+          selectedDay: value,
+          hoveredDay,
+          onPointerEnter: () => setHoveredDay(ownerState.day),
+          onPointerLeave: () => setHoveredDay(null),
+        }),
+      }}
+    />
+}
+
+function IconButtonPopover({ children }){
+  const [anchorEl, setAnchorEl] = React.useState(null);
+
+  const handleClick = (event) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
+
+  const open = Boolean(anchorEl);
+  const id = open ? 'icon-popover' : undefined;
+  return <span>
+      <IconButton aria-describedby={id} variant="contained" onClick={handleClick}>
+        <CalendarMonthIcon />
+      </IconButton>
+      <Popover
+        id={id}
+        open={open}
+        anchorEl={anchorEl}
+        onClose={handleClose}
+        anchorOrigin={{
+          vertical: 'bottom',
+          horizontal: 'left',
+        }}
+      >
+        {children}
+      </Popover>
+    </span>
+}
+
+function getCurrentCalenderWeek(){
+  let date = new Date()
+  return getCalenderWeekFromDay(
+    date.getFullYear(),
+    date.getMonth()+1,
+    date.getDate()
+  )
+}
+function getCurrentYear(){
+  let date = new Date()
+  return date.getFullYear()
+}
+
+function getDateString(timestamp){
+  let date = new Date(timestamp)
+  return date.toLocaleString(undefined,{
+      year:"numeric",
+      month:"2-digit",
+      day:"2-digit"
+  })
+}
+
+function CalenderWeekUI(){
+  let currentCalenderWeek = getCurrentCalenderWeek()
+  const [calenderWeek, setCalenderWeek] = React.useState(currentCalenderWeek.calenderWeek);
+  const [year, setYear] = React.useState(currentCalenderWeek.year);
+  return <>
+    <IconButton aria-label='Vorher' onClick={
+      ()=>{
+        let calenderWeek_timestamp = new Date(getCalenderWeekStart(year,calenderWeek-1))
+        let new_calenderWeek = getCalenderWeekFromDay(
+          calenderWeek_timestamp.getFullYear(),
+          calenderWeek_timestamp.getMonth()+1,
+          calenderWeek_timestamp.getDate()
+        )
+        setCalenderWeek(new_calenderWeek.calenderWeek)
+        setYear(new_calenderWeek.year)
+      }
+    }>
+      <KeyboardArrowLeftIcon />
+    </IconButton>
+    <span>
+      {
+        " "+
+        getDateString(getCalenderWeekStart(year,calenderWeek))+
+        " - "+
+        getDateString(getCalenderWeekStart(year,calenderWeek)+4*24*60*60*1000)+
+        " "
+      }
+    </span>
+    <IconButton aria-label='Nacher' onClick={
+      ()=>{
+        let calenderWeek_timestamp = new Date(getCalenderWeekStart(year,calenderWeek+1))
+        let new_calenderWeek = getCalenderWeekFromDay(
+          calenderWeek_timestamp.getFullYear(),
+          calenderWeek_timestamp.getMonth()+1,
+          calenderWeek_timestamp.getDate()
+        )
+        setCalenderWeek(new_calenderWeek.calenderWeek)
+        setYear(new_calenderWeek.year)
+      }
+    }>
+      <KeyboardArrowRightIcon />
+    </IconButton>
+    <IconButtonPopover>
+      <WeekPicker timestamp_value={getCalenderWeekStart(year,calenderWeek)} onChange={(calenderWeek,year)=>{
+        setCalenderWeek(calenderWeek)
+        setYear(year)
+      }}></WeekPicker>
+    </IconButtonPopover>
+  </>
+}
+
 export function Dashboard(){
+    
     const [date, setDate] = React.useState(null);
     const [rows, setRows] = React.useState([])
     React.useEffect(()=>{
@@ -110,6 +306,7 @@ export function Dashboard(){
     },[])
     return <>
     <LocalizationProvider dateAdapter={AdapterDayjs}>
+        {/*
         <DatePicker
             label="Datum"
             value={date}
@@ -119,10 +316,12 @@ export function Dashboard(){
                 load_table(setRows,date.getTime());
                 //console.log(date)
             }}
-        />
+        />*/}
+        {/*<WeekPicker></WeekPicker>*/}
+        <CalenderWeekUI></CalenderWeekUI>
     </LocalizationProvider>
     <TableContainer component={Paper}>
-      <Table sx={{ minWidth: 700 }} aria-label="customized table">
+      <Table sx={{}} aria-label="customized table">
         <TableHead>
           <TableRow>
             <StyledTableCell align="center">Kommen</StyledTableCell>

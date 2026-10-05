@@ -16,6 +16,7 @@ import Chip from '@mui/material/Chip';
 import Icon from '@mui/material/Icon';
 import Stack from '@mui/material/Stack';
 import { green } from '@mui/material/colors';
+
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
     backgroundColor: theme.palette.common.black,
@@ -73,9 +74,18 @@ async function load_table(setRows){
         })
     })
     let checkins = await checkins_res.json()
+    console.log(checkins)
+    if(checkins.length == 0){
+      rows.push({
+        name: user_entry.Name,
+        timeframe: "N/A",
+        present:false
+      })
+      continue
+    }
     let last_checkin_entry = checkins.slice(-1)[0]
     let last_checkin_state = last_checkin_entry.Checkin
-
+    
     let timestamp_start = new Date(checkins[0].Timestamp)
 
     let timestamp_end = new Date(last_checkin_entry.Timestamp)
@@ -88,7 +98,6 @@ async function load_table(setRows){
         hour:"2-digit",
         minute:"2-digit"
     })
-    console.log(checkins)
     rows.push({
       name: user_entry.Name,
       timeframe: (
@@ -112,7 +121,7 @@ export function AdminDashboard(){
     },[])
     return <>
     <TableContainer component={Paper}>
-      <Table sx={{ minWidth: 700 }} aria-label="customized table">
+      <Table sx={{}} aria-label="customized table">
         <TableHead>
           <TableRow>
             <StyledTableCell align="center">Name</StyledTableCell>

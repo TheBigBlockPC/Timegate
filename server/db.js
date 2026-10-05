@@ -76,11 +76,15 @@ async function get_User_from_card(card_id){
 }
 
 async function get_checkin_state(user_id){
+    let current_date = new Date()
+    let date = new Date(current_date.getFullYear(),current_date.getMonth(),current_date.getDate(),0,0,0,0)
+    
     let res = await pool.query(
         "SELECT Checkin FROM Checkin "+
         "WHERE UserID=? "+
+        "AND Timestamp > ?"+
         "ORDER BY Timestamp DESC",
-        [user_id]
+        [user_id,date]
     )
     if(res.length == 0){
         return false

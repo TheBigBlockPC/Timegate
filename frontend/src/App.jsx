@@ -8,6 +8,7 @@ const theme = createTheme({
   colorSchemes: {
     dark: true,
   },
+  spacing: 4
 });
 
 function App() {
