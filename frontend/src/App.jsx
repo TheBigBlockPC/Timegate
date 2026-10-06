@@ -8,7 +8,13 @@ const theme = createTheme({
   colorSchemes: {
     dark: true,
   },
-  spacing: 4
+  spacing: 4,
+  typography: {
+    h1: {
+      fontSize: '1,75rem', // Set your desired font size (rem, px, etc.)
+      fontWeight: 700,
+    },
+  },
 });
 
 function App() {

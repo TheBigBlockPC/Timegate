@@ -40,3 +40,11 @@ export function getDateString(timestamp){
   })
 }
 
+export function getTimeLengthString(duration){
+  let seconds = Math.floor(duration/1000)
+  let minutes = Math.floor(seconds/60) % 60
+  let hours = Math.floor(seconds/60/60)
+  minutes = minutes.toString().padStart(2,"0")
+  hours = hours.toString().padStart(2,"0")
+  return hours+":"+minutes
+}
