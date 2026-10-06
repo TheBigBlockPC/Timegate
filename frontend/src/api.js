@@ -1,0 +1,46 @@
+const API_base = "http://192.168.61.92:3000/api"
+
+export async function get_checkins(jwt,timestamp,user_ID){
+    let checkins_res = await fetch(`${API_base}/checkins`, {
+        cache: "no-store",
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            'Authorization': 'Bearer '+jwt
+        },
+        body: JSON.stringify({
+            timestamp: timestamp,
+            user_id: user_ID
+        })
+    })
+    let checkins = await checkins_res.json()
+    return checkins
+}
+
+export async function get_users(jwt){
+    let users_res = await fetch(`${API_base}/get_users`, {
+        cache: "no-store",
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json",
+            'Authorization': 'Bearer '+jwt
+        }
+    })
+    if(!users_res.ok) return undefined
+    let users = await users_res.json()
+    return users
+}
+
+export async function get_userid(jwt){
+    let uid_res = await fetch(`${API_base}/get_userid`, {
+        cache: "no-store",
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json",
+            'Authorization': 'Bearer '+jwt
+        }
+    })
+    if(!uid_res.ok) return undefined
+    let uid = (await uid_res.json())["id"]
+    return uid
+}

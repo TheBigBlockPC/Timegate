@@ -22,3 +22,12 @@ export function getCalenderWeekStart(year,week){
   const utcInstant = zonedDateTime.toInstant();
   return utcInstant.epochMilliseconds
 }
+
+export function getDateString(timestamp){
+  let date = new Date(timestamp)
+  return date.toLocaleString(undefined,{
+      year:"numeric",
+      month:"2-digit",
+      day:"2-digit"
+  })
+}
