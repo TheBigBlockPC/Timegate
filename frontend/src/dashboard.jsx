@@ -9,7 +9,7 @@ import {CalenderWeekUI} from './CalenderWeekUI'
 
 import {StyledTable,StyledTableCell,StyledTableRow} from './StyledTable'
 
-import {getCalenderWeekFromDay, getCalenderWeekStart, getDateString, getCurrentCalenderWeek,getTimeLengthString} from './time_handling'
+import {getCalenderWeekStart, getCurrentCalenderWeek,getTimeLengthString} from './time_handling'
 import {geet_work_metrics,generate_timeframe} from './checkin_time_handling'
 import IconButton from '@mui/material/IconButton';
 import InfoIcon from '@mui/icons-material/Info';
@@ -20,36 +20,7 @@ import Box from '@mui/material/Box';
 
 import Typography from '@mui/material/Typography';
 
-async function load_table(setRows,timestamp){
-    let JWT = getJWT()
-    let uid = await get_userid(JWT)
-    let checkins = await get_checkins(JWT,timestamp,uid)
-    let row = 0;
-    let rows = []
-    checkins.forEach(element => {
-        let timestamp_obj = new Date(element.Timestamp)
-        if(!rows[row]){
-            rows[row] = {
-                start: "-",
-                end: "-"
-            }
-        }
-        if(element.Checkin){
-            rows[row]["start"] = timestamp_obj.toLocaleString(undefined,{
-                hour:"2-digit",
-                minute:"2-digit"
-            })
-        }else{
-            rows[row]["end"] = timestamp_obj.toLocaleString(undefined,{
-                hour:"2-digit",
-                minute:"2-digit"
-            })
-            row++;
-        }
-    })
-    setRows(rows)
-}
-
+import Stack from '@mui/material/Stack';
 async function loadWeekOverview(year,calenderWeek,setWeekOverviewRows,setTotalTimeWorkedWeekly){
   let calenderweek_start = getCalenderWeekStart(year,calenderWeek)
   const weekdays = ["Montag","Dienstag","Mittwoch","Donnerstag","Freitag"]
@@ -77,9 +48,6 @@ async function loadWeekOverview(year,calenderWeek,setWeekOverviewRows,setTotalTi
 }
 
 export function Dashboard(){
-    
-    const [date, setDate] = React.useState(null);
-    const [rows, setRows] = React.useState([])
 
     const [checkins,setCheckins] = React.useState([])
     const [weekdayTitle,setWeekdayTitle] = React.useState(null)
@@ -89,18 +57,22 @@ export function Dashboard(){
     React.useEffect(()=>{
         let calenderweek = getCurrentCalenderWeek()
         loadWeekOverview(calenderweek.year,calenderweek.calenderWeek,setWeekOverviewRows,setTotalTimeWorkedWeekly)
-        //let current_date = new Date()
-        //let date = new Date(current_date.getFullYear(),current_date.getMonth(),current_date.getDate(),0,0,0,0)
-        //load_table(setRows,calenderweek_start);
     },[])
-    return <>
+    return <Stack spacing={2} direction="column">
     <Typography variant="h1" gutterBottom>
       Wochenübersicht
     </Typography>
     <LocalizationProvider dateAdapter={AdapterDayjs}>
-        <CalenderWeekUI onChange={(year,week)=>{
-          loadWeekOverview(year,week,setWeekOverviewRows,setTotalTimeWorkedWeekly)
-        }}></CalenderWeekUI>
+      <Box
+      sx={{
+        borderRadius: 1,
+        bgcolor: 'action.hover',
+      }}
+      >
+          <CalenderWeekUI onChange={(year,week)=>{
+            loadWeekOverview(year,week,setWeekOverviewRows,setTotalTimeWorkedWeekly)
+          }}></CalenderWeekUI>
+        </Box>
     </LocalizationProvider>
     <StyledTable headers={["Tag","Zeitraum","Pause","Arbeit"]}>
       {weekOverviewRows.map((row) => (
@@ -139,16 +111,6 @@ export function Dashboard(){
       </Typography>
       <TimelineComponent checkins={checkins}></TimelineComponent>
     </Box>
-    
-    {/*
-    <StyledTable headers={["kommen","gehen"]}>
-      {rows.map((row) => (
-        <StyledTableRow key={row.name}>
-          <StyledTableCell align="center">{row.start}</StyledTableCell>
-          <StyledTableCell align="center">{row.end}</StyledTableCell>
-        </StyledTableRow>
-      ))}
-    </StyledTable>*/}
-    </>
+    </Stack>
     
 }
