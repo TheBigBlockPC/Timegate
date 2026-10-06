@@ -4,7 +4,7 @@ import isBetweenPlugin from 'dayjs/plugin/isBetween';
 import { DateCalendar } from '@mui/x-date-pickers/DateCalendar';
 import { PickerDay } from '@mui/x-date-pickers/PickerDay';
 import { styled } from '@mui/material/styles';
-import {getCalenderWeekFromDay, getCalenderWeekStart, getDateString} from './time_handling'
+import {getCalenderWeekFromDay, getCalenderWeekStart, getDateString, getCurrentCalenderWeek} from './time_handling'
 import IconButton from '@mui/material/IconButton';
 import KeyboardArrowLeftIcon from '@mui/icons-material/KeyboardArrowLeft';
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
@@ -100,16 +100,7 @@ function WeekPicker({timestamp_value,onChange}){
     />
 }
 
-function getCurrentCalenderWeek(){
-  let date = new Date()
-  return getCalenderWeekFromDay(
-    date.getFullYear(),
-    date.getMonth()+1,
-    date.getDate()
-  )
-}
-
-export function CalenderWeekUI(){
+export function CalenderWeekUI({onChange}){
   let currentCalenderWeek = getCurrentCalenderWeek()
   const [calenderWeek, setCalenderWeek] = React.useState(currentCalenderWeek.calenderWeek);
   const [year, setYear] = React.useState(currentCalenderWeek.year);
@@ -124,6 +115,7 @@ export function CalenderWeekUI(){
         )
         setCalenderWeek(new_calenderWeek.calenderWeek)
         setYear(new_calenderWeek.year)
+        onChange(new_calenderWeek.year,new_calenderWeek.calenderWeek)
       }
     }>
       <KeyboardArrowLeftIcon />
@@ -147,6 +139,7 @@ export function CalenderWeekUI(){
         )
         setCalenderWeek(new_calenderWeek.calenderWeek)
         setYear(new_calenderWeek.year)
+        onChange(new_calenderWeek.year,new_calenderWeek.calenderWeek)
       }
     }>
       <KeyboardArrowRightIcon />
@@ -155,6 +148,7 @@ export function CalenderWeekUI(){
       <WeekPicker timestamp_value={getCalenderWeekStart(year,calenderWeek)} onChange={(calenderWeek,year)=>{
         setCalenderWeek(calenderWeek)
         setYear(year)
+        onChange(year,calenderWeek)
       }}></WeekPicker>
     </IconButtonPopover>
   </>

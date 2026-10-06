@@ -23,6 +23,14 @@ export function getCalenderWeekStart(year,week){
   return utcInstant.epochMilliseconds
 }
 
+export function getCurrentCalenderWeek(){
+  let date = new Date()
+  return getCalenderWeekFromDay(
+    date.getFullYear(),
+    date.getMonth()+1,
+    date.getDate()
+  )
+}
 export function getDateString(timestamp){
   let date = new Date(timestamp)
   return date.toLocaleString(undefined,{
@@ -31,3 +39,4 @@ export function getDateString(timestamp){
       day:"2-digit"
   })
 }
+
