@@ -416,6 +416,31 @@ documented_get(
     }
 )
 
+app.get("/api/export/download",async (req,res)=>{
+    const { start,end,uid } = req.query;
+    const start_timestamp = new Date(Number(start))
+    const end_timestamp = new Date(Number(end))
+    let data = await db.getEntriesInRange(uid,start_timestamp,end_timestamp)
+    
+    let csv_string = "\"Zeitpunk\";\"kommen/gehen\"\n"
+    data.forEach(entry=>{
+        let date = new Date(entry.Timestamp)
+        let date_string = date.toLocaleDateString("de-DE");
+        csv_string += "\""+date_string+"\";\""
+        if(entry.Checkin){
+            csv_string += "kommen"
+        }else{
+            csv_string += "gehen"
+        }
+        csv_string += "\"\n"
+    })
+    res
+        .status(200)
+        .setHeader("Content-Disposition", 'attachment; filename="export.csv"')
+        .type("text/plain")
+        .send(csv_string)
+})
+
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(
 {
     "openapi": "3.0.3",

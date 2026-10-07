@@ -99,17 +99,14 @@ async function add_checkin_event(user_id, timestamp, checkin){
     )
 }
 
-async function get_checkins(user_id, date_val){
-    let date = new Date(date_val);
-    let next_day =  new Date(date.getTime() + 1 * 24 * 60 * 60 * 1000);
+async function getEntriesInRange(user_id,start,end) {
     let res = await pool.query(
         " SELECT Timestamp, Checkin FROM Checkin " +
         "WHERE UserID = ? "+
         "AND Timestamp BETWEEN ? and ? "+
         "ORDER BY Timestamp ASC",
-        [user_id,date,next_day]
+        [user_id,start,end]
     )
-
     let parsed_res = []
     res.forEach(element => {
         let checkin_date = new Date(element.Timestamp);
@@ -118,6 +115,14 @@ async function get_checkins(user_id, date_val){
             Checkin: element.Checkin == 1
         })
     });
+    return parsed_res
+}
+
+async function get_checkins(user_id, date_val){
+    let date = new Date(date_val);
+    let next_day =  new Date(date.getTime() + 1 * 24 * 60 * 60 * 1000);
+
+    let parsed_res = await getEntriesInRange(user_id,date,next_day)
     return parsed_res;
 }
 
@@ -143,5 +148,6 @@ module.exports = {
     add_checkin_event,
     get_checkins,
     get_userid_from_name,
-    get_all_users
+    get_all_users,
+    getEntriesInRange
 }
