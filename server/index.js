@@ -422,11 +422,20 @@ app.get("/api/export/download",async (req,res)=>{
     const end_timestamp = new Date(Number(end))
     let data = await db.getEntriesInRange(uid,start_timestamp,end_timestamp)
     
-    let csv_string = "\"Zeitpunk\";\"kommen/gehen\"\n"
+    let csv_string = "\"Datum\";\"Uhrzeit\";\"kommen/gehen\"\n"
     data.forEach(entry=>{
         let date = new Date(entry.Timestamp)
-        let date_string = date.toLocaleDateString("de-DE");
-        csv_string += "\""+date_string+"\";\""
+        let date_string = date.toLocaleString("de-DE", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+        });
+        let time_string = date.toLocaleString("de-DE", {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+        });
+        csv_string += "\""+date_string+"\";\""+time_string+"\";\""
         if(entry.Checkin){
             csv_string += "kommen"
         }else{
