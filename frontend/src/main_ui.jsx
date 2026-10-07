@@ -4,6 +4,7 @@ import Tab from '@mui/material/Tab';
 import Box from '@mui/material/Box';
 import {Dashboard} from './dashboard'
 import {AdminDashboard} from './admin_dashboard'
+import {AccountManagement} from './account_management'
 function CustomTabPanel(props) {
   const { children, value, index, ...other } = props;
 
@@ -51,7 +52,7 @@ export function MainUI() {
         <AdminDashboard></AdminDashboard>
       </CustomTabPanel>
       <CustomTabPanel value={value} index={2}>
-        Item Three
+        <AccountManagement></AccountManagement>
       </CustomTabPanel>
     </Box>
   );
