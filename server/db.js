@@ -34,15 +34,15 @@ async function init(){
     )
 }
 
-async function create_user(name,card_id){
+async function create_user(name,card_id,role){
     const user_id = crypto.randomUUID()
     const password_hash = hash_password(process.env.DEFAULT_PASSWORD)
 
     try {
         await pool.execute(
-            "INSERT INTO Users (UserID, Name, CardID, PasswordHash) "+
-            "VALUES (?,?,?,UNHEX(?))",
-            [user_id,name,card_id,password_hash]
+            "INSERT INTO Users (UserID, Name, CardID, PasswordHash, Role) "+
+            "VALUES (?,?,?,UNHEX(?),?)",
+            [user_id,name,card_id,password_hash,role]
         )
         return user_id
     } catch {

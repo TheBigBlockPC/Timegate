@@ -15,7 +15,7 @@ function generateCrockfordBase32(length) {
 }
 
 function generate_alias(card_id){
-    let alias = generateCrockfordBase32(6)
+    let alias = generateCrockfordBase32(4)
     let now = Math.floor(Date.now() / 1000)
 
     temp_aliases.push({
@@ -37,7 +37,11 @@ function resolve_alias(alias){
 }
 
 function get_aliases(){
-    return temp_aliases
+    let aliases = []
+    temp_aliases.forEach(alias => {
+        aliases.push(alias.alias)
+    })
+    return aliases
 }
 
 function remove_alias(target_alias){

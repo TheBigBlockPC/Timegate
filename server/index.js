@@ -231,7 +231,7 @@ validation.validated_post(
     "admin",
     {
         type: "object",
-        required: ["name", "role", "hours", "card_alias"],
+        required: ["name", "role", "card_alias"],
         properties: {
             name: {
                 type: "string"
@@ -239,10 +239,6 @@ validation.validated_post(
             role: {
                 type: "string",
                 description: "status: currently unused"
-            },
-            hours: {
-                type: "integer",
-                description: "the daily work hours"
             },
             card_alias: {
                 type: "string"
@@ -260,14 +256,16 @@ validation.validated_post(
     true,[middlewares.authenticate("admin")],
     (req, res) => {
         let name = req.body["name"]
+        let role = req.body["role"]
         let card_alias = req.body["card_alias"]
         let card_id = aliases.resolve_alias(card_alias)
+        aliases.remove_alias(card_alias)
         if(card_id == undefined){
             res.status(200).json({
                 sucsessful:false
             })
         }
-        db.create_user(name,card_id)
+        db.create_user(name,card_id,role)
         res.status(200).json({
             sucsessful:true
         })
@@ -309,7 +307,10 @@ validation.documented_get(app,
         }
     },
     true,[middlewares.authenticate("admin")],
-    (req,res,uid)=>{},
+    (req,res)=>{
+        let card_aliases = aliases.get_aliases()
+        res.status(200).json(card_aliases)
+    },
 )
 
 app.get("/api/export/download",async (req,res)=>{

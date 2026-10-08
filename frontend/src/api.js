@@ -13,6 +13,7 @@ export async function get_checkins(jwt,timestamp,user_ID){
             user_id: user_ID
         })
     })
+    if(!checkins_res.ok) return undefined
     let checkins = await checkins_res.json()
     return checkins
 }
@@ -43,4 +44,36 @@ export async function get_userid(jwt){
     if(!uid_res.ok) return undefined
     let uid = (await uid_res.json())["id"]
     return uid
+}
+
+export async function get_card_aliases(jwt){
+    let cards_res = await fetch(`${API_base}/get_aliases`, {
+        cache: "no-store",
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json",
+            'Authorization': 'Bearer '+jwt
+        }
+    })
+    if(!cards_res.ok) return undefined
+    let aliases = (await cards_res.json())
+    return aliases
+}
+
+export async function create_user(jwt,name,role,card_alias){
+    let create_res = await fetch(`${API_base}/create_user`, {
+        cache: "no-store",
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            'Authorization': 'Bearer '+jwt
+        },
+        body: JSON.stringify({
+            name: name,
+            role: role,
+            card_alias: card_alias
+        })
+    })
+    if(!create_res.ok) return false
+    return true
 }

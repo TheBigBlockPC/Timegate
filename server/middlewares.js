@@ -15,7 +15,6 @@ function authenticate(role_val){
         }
         req.uid = uid
         let role = await db.get_role(uid);
-        console.log(role)
         let permissions_entry = Permissions[role.toLowerCase()]
         if(!(permissions_entry.includes(role_val.toLowerCase()))){
             return res.status(401).json({ error: 'No permission' });

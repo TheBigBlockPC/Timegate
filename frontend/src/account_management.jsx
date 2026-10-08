@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { getJWT } from './state'
 
-import { get_checkins, get_users } from './api';
+import { get_card_aliases, create_user } from './api';
 
 import {StyledTable,StyledTableCell,StyledTableRow} from './StyledTable'
 
@@ -32,14 +32,22 @@ const style = {
   p: 4,
 };
 
-function AccountModal({open,onClose,action}){
+function AccountModal({open,onClose,action,onSubmit}){
     const [role, setRole] = React.useState("");
     const [card, setCard] = React.useState("");
+    const [name, setName] = React.useState("");
     const roles = ["Azubi","Ausbilder","Admin"]
-    const cards = ["1","2","3","4"]
+    const [cards, setCards] = React.useState([]);
     React.useEffect(()=>{
+        let JWT = getJWT()
         setRole("")
         setCard("")
+        let set_cards = async ()=>{
+            let cards_response = await get_card_aliases(JWT)
+            if(cards_response) setCards(cards_response)
+            //setCards(await )
+        }
+        set_cards()
     },[open])
     return <Modal
     open={open}
@@ -52,7 +60,7 @@ function AccountModal({open,onClose,action}){
                 {"Profil "+action}
             </Typography>
             <Stack spacing={2} direction="column">
-                <TextField label="Name" variant="outlined" />
+                <TextField label="Name" variant="outlined" onChange={val=>{setName(val.target.value)}}/>
                 <FormControl fullWidth>
                     <InputLabel id="demo-simple-select-label">Rolle</InputLabel>
                     <Select
@@ -85,7 +93,7 @@ function AccountModal({open,onClose,action}){
                     <Button variant="outlined" onClick={()=>{onClose()}}>
                         Abbrechen
                     </Button>
-                    <Button variant="contained" onClick={()=>{}}>
+                    <Button variant="contained" onClick={()=>{onSubmit(name,role,card)}}>
                         Bestätigen
                     </Button>
                 </Stack>
@@ -95,6 +103,7 @@ function AccountModal({open,onClose,action}){
 }
 
 export function AccountManagement(){
+    const [action, setAction] = React.useState("");
     const [open, setOpen] = React.useState(false);
     const handleOpen = () => setOpen(true);
     const handleClose = () => setOpen(false);
@@ -102,7 +111,10 @@ export function AccountManagement(){
     return <>
     <Stack spacing={2} direction="column">
         <Stack spacing={2} direction="row">
-            <Button variant="contained" onClick={()=>{}}>
+            <Button variant="contained" onClick={()=>{
+                setAction("erstellen")
+                handleOpen()
+            }}>
                 Neues Profil
             </Button>
         </Stack>
@@ -115,7 +127,10 @@ export function AccountManagement(){
                     N/A
                 </StyledTableCell>
                 <StyledTableCell align="center">
-                    <IconButton>
+                    <IconButton onClick={()=>{
+                        setAction("bearbeiten")
+                        handleOpen()
+                    }}>
                         <EditIcon />
                     </IconButton>
                     <IconButton>
@@ -130,8 +145,11 @@ export function AccountManagement(){
                 </StyledTableCell>
             </StyledTableRow>
         </StyledTable>
-        <Button onClick={handleOpen}>Open modal</Button>
     </Stack>
-    <AccountModal open={open} onClose={handleClose}></AccountModal>
+    <AccountModal open={open} onClose={handleClose} action={action} onSubmit={(name,role,card)=>{
+        let JWT = getJWT()
+        create_user(JWT,name,role,card)
+        handleClose()
+    }}></AccountModal>
     </>
 }
