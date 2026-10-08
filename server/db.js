@@ -136,7 +136,7 @@ async function get_userid_from_name(name) {
 }
 async function get_all_users() {
     let res = await pool.query(
-        "SELECT UserID, Name from Users;"
+        "SELECT UserID, Name, Role from Users;"
     )
     return res;
 }
