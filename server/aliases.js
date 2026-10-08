@@ -36,6 +36,14 @@ function resolve_alias(alias){
     return undefined
 }
 
+function get_aliases(){
+    return temp_aliases
+}
+
+function remove_alias(target_alias){
+    temp_aliases = temp_aliases.filter(alias => alias.alias != target_alias)
+}
+
 setInterval(()=>{
     let now = Math.floor(Date.now() / 1000)
     temp_aliases = temp_aliases.filter(alias => alias.ttl > now)
@@ -43,5 +51,7 @@ setInterval(()=>{
 
 module.exports = {
     generate_alias,
-    resolve_alias
+    resolve_alias,
+    get_aliases,
+    remove_alias
 }

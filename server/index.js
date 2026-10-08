@@ -476,6 +476,20 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(
 }
 ));
 
+documented_get(app,
+    "/api/get_aliases","gets all card aliases",
+    undefined,
+    "admin",
+    {
+        type:"array",
+        items:{
+            type:"string"
+        }
+    },
+    (req,res,uid)=>{},
+    true
+)
+
 // start server
 function getLocalIP() {
     const interfaces = os.networkInterfaces();

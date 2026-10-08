@@ -34,6 +34,13 @@ const style = {
 
 function AccountModal({open,onClose,action}){
     const [role, setRole] = React.useState("");
+    const [card, setCard] = React.useState("");
+    const roles = ["Azubi","Ausbilder","Admin"]
+    const cards = ["1","2","3","4"]
+    React.useEffect(()=>{
+        setRole("")
+        setCard("")
+    },[open])
     return <Modal
     open={open}
     onClose={onClose}
@@ -55,9 +62,9 @@ function AccountModal({open,onClose,action}){
                     label="Age"
                     onChange={event=>{setRole(event.target.value)}}
                     >
-                    <MenuItem value={"Azubi"}>Azubi</MenuItem>
-                    <MenuItem value={"Ausbilder"}>Ausbilder</MenuItem>
-                    <MenuItem value={"Admin"}>Admin</MenuItem>
+                    {roles.map((role_entry) => (
+                        <MenuItem value={role_entry}>{role_entry}</MenuItem>
+                    ))}
                     </Select>
                 </FormControl>
                 <FormControl fullWidth>
@@ -65,13 +72,13 @@ function AccountModal({open,onClose,action}){
                     <Select
                     labelId="demo-simple-select-label"
                     id="demo-simple-select"
-                    value={""}
+                    value={card}
                     label="Age"
-                    onChange={()=>{}}
+                    onChange={event=>{setCard(event.target.value)}}
                     >
-                    <MenuItem value={10}>Ten</MenuItem>
-                    <MenuItem value={20}>Twenty</MenuItem>
-                    <MenuItem value={30}>Thirty</MenuItem>
+                    {cards.map((card_entry) => (
+                        <MenuItem value={card_entry}>{card_entry}</MenuItem>
+                    ))}
                     </Select>
                 </FormControl>
                 <Stack spacing={2} direction="row">
