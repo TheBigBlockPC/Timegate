@@ -20,6 +20,7 @@ import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
 import FormControl from '@mui/material/FormControl';
 import InputLabel from '@mui/material/InputLabel';
+import Tooltip from '@mui/material/Tooltip';
 
 const style = {
   position: 'absolute',
@@ -127,21 +128,29 @@ export function AccountManagement(){
                     N/A
                 </StyledTableCell>
                 <StyledTableCell align="center">
-                    <IconButton onClick={()=>{
-                        setAction("bearbeiten")
-                        handleOpen()
-                    }}>
-                        <EditIcon />
-                    </IconButton>
-                    <IconButton>
-                        <LockResetIcon />
-                    </IconButton>
-                    <IconButton>
-                        <ArchiveIcon />
-                    </IconButton>
-                    <IconButton>
-                        <BlockIcon />
-                    </IconButton>
+                    <Tooltip title="bearbeiten">
+                        <IconButton onClick={()=>{
+                            setAction("bearbeiten")
+                            handleOpen()
+                        }}>
+                            <EditIcon />
+                        </IconButton>
+                    </Tooltip>
+                    <Tooltip title="Passwort zurücksetzen">
+                        <IconButton>
+                            <LockResetIcon />
+                        </IconButton>
+                    </Tooltip>
+                    <Tooltip title="archivieren">
+                        <IconButton>
+                            <ArchiveIcon />
+                        </IconButton>
+                    </Tooltip>
+                    <Tooltip title="deaktivieren">
+                        <IconButton>
+                            <BlockIcon />
+                        </IconButton>
+                    </Tooltip>
                 </StyledTableCell>
             </StyledTableRow>
         </StyledTable>
