@@ -3,14 +3,17 @@ const cors = require('cors');
 const db = require("./db")
 const os = require('os');
 const swaggerUi = require('swagger-ui-express');
-const Ajv = require("ajv");
+
 const auth = require("./auth");
 const aliases = require("./aliases");
 
 const app = express();
-const ajv = new Ajv(); // Options can be passed here if needed
 
 const fs = require('fs');
+
+const validation = require("./validation")
+
+const middlewares = require("./middlewares")
 
 function getMacFromIp(targetIp) {
   try {
@@ -36,140 +39,14 @@ function getMacFromIp(targetIp) {
 
 app.use(cors());
 
-let paths = {}
-
-let error_schema = {
-    type: "object",
-    properties: {
-        error: {
-            type:"string"
-        }
-    }
-}
-
-function validated_post(app, path, sumary, description, tag, input_schema, output_schema, callback, authenticate=false){
-    //let name = path.split("/").slice(-1)[0]
-    //let has_input_schema = typeof input_schema != undefined
-    paths[path] = {
-        "post":{
-            tags: [tag],
-            sumary: sumary,
-            description: ((typeof description == "undefined") ? sumary : description),
-            requestBody: {
-                required: true,
-                content: {
-                    "application/json": {
-                        schema: input_schema
-                    }
-                }
-            },
-            security: authenticate ? [
-                {
-                    "bearerAuth": []
-                }
-            ]:undefined,
-            responses:{
-                "200":{
-                    content: {
-                        "application/json": {
-                            schema: output_schema
-                        }
-                    }
-                },
-                "401": authenticate ? {
-                    content: {
-                        "application/json": {
-                            schema: error_schema
-                        }
-                    }
-                } : undefined
-            }
-        }
-    }
-    const validate = ajv.compile(input_schema);
-    app.post(path,(req, res)=>{
-        let body = req.body
-        const valid = validate(body)
-        let uid = undefined
-        if(authenticate){
-            const authHeader = req.headers['authorization']
-            if (!authHeader) {
-                return res.status(401).json({ error: 'Authorization header is missing' });
-            }
-            const token = authHeader.split(' ')[1]; // Extract token (e.g., "Bearer <token>")
-            if (!token) {
-                return res.status(401).json({ error: 'Token is missing' });
-            }
-            uid = auth.get_user(token)
-            if(uid == undefined){
-                return res.status(401).json({ error: 'Invallid or not authenticated token' });
-            }
-        }
-        if(valid){
-            callback(req,res,uid)
-        }else{
-            res.status(400).json(validate.errors)
-        }
-    })
-}
-function documented_get(app, path, sumary, description, tag, output_schema, callback, authenticate=false){
-    //let name = path.split("/").slice(-1)[0]
-    //let has_input_schema = typeof input_schema != undefined
-    paths[path] = {
-        "get":{
-            tags: [tag],
-            sumary: sumary,
-            description: ((typeof description == "undefined") ? sumary : description),
-            security: authenticate ? [
-                {
-                    "bearerAuth": []
-                }
-            ]:undefined,
-            responses:{
-                "200":{
-                    content: {
-                        "application/json": {
-                            schema: output_schema
-                        }
-                    }
-                },
-                "401": authenticate ? {
-                    content: {
-                        "application/json": {
-                            schema: error_schema
-                        }
-                    }
-                } : undefined
-            }
-        }
-    }
-    app.get(path,(req,res)=>{
-        
-        let username = undefined
-        if(authenticate){
-            const authHeader = req.headers['authorization']
-            if (!authHeader) {
-                return res.status(401).json({ error: 'Authorization header is missing' });
-            }
-            const token = authHeader.split(' ')[1]; // Extract token (e.g., "Bearer <token>")
-            if (!token) {
-                return res.status(401).json({ error: 'Token is missing' });
-            }
-            username = auth.get_user(token)
-            if(username == undefined){
-                return res.status(401).json({ error: 'Invallid or not authenticated token' });
-            }
-        }
-        callback(req,res,username)
-    })
-}
 db.init()
 app.use(express.json());
 // constants
 const PORT = 3000
 
 // routes
-documented_get(
+// MCU APIs
+validation.documented_get(
     app,"/api/ping",
     "a ping endpoint",
     undefined,
@@ -178,11 +55,12 @@ documented_get(
         tyoe: "string",
         description: "a empty string"
     },
+    false,[],
     (req, res)=>{
         res.status(200).send("")
     }
 )
-validated_post(
+validation.validated_post(
     app, "/api/checkin",
     "A MCU only API endpoint for checking in",
     undefined,
@@ -213,7 +91,9 @@ validated_post(
                 description: "the name"
             }
         }
-    },async (req, res)=>{
+    },
+    false,[],
+    async (req, res)=>{
         let card_id = req.body["uid"]
         let timestamp = req.body["time"]
         let user_data = await db.get_User_from_card(card_id)
@@ -236,10 +116,11 @@ validated_post(
                 name: user_data.name
             })
         }
-        
     }
 )
-validated_post(
+
+// frontend APIs
+validation.validated_post(
     app,
     "/api/login","login API",
     undefined,
@@ -265,6 +146,7 @@ validated_post(
             }
         }
     },
+    false,[],
     async (req, res)=>{
         let name = req.body["username"]
         let password = req.body["password"]
@@ -280,7 +162,69 @@ validated_post(
         })
     }
 )
-validated_post(
+validation.documented_get(
+    app,
+    "/api/get_userid","gets the userid",
+    undefined,
+    "frontend",
+    {
+        type:"object",
+        properties:{
+            id:{
+                type:"string"
+            }
+        }
+    },
+    true,[middlewares.authenticate("*")],
+    (req,res)=>{
+        res.status(200).json({
+            id:req.uid
+        })
+    }
+)
+validation.validated_post(
+    app,
+    "/api/checkins", "gives the timestamped checkins/outs",
+    undefined,
+    "frontend",
+    {
+        type:"object",
+        required: ["timestamp","user_id"],
+        properties: {
+            timestamp:{
+                type:"number"
+            },
+            user_id:{
+                type:"string"
+            }
+        }
+    },
+    {
+        type:"array",
+        items:{
+            type:"object",
+            properties: {
+                "Timestamp":{
+                    type: "number"
+                },
+                "Checkin":{
+                    type: "boolean"
+                }
+            }
+        }
+    },
+    true,[middlewares.authenticate("*")],
+    async (req,res)=>{
+        let timestamp = req.body["timestamp"]
+        let user_id = req.body["user_id"]
+        let date = new Date(timestamp);//new Date(2026,8,28,0,0,0,0);
+        let db_response = await db.get_checkins(user_id,date.getTime());
+        res.status(200).json(db_response)
+    }
+)
+
+// admin APIs
+validation.validated_post(
     app,
     "/api/create_user","creates a user",
     undefined,
@@ -313,6 +257,7 @@ validated_post(
             }
         }
     },
+    true,[middlewares.authenticate("admin")],
     (req, res) => {
         let name = req.body["name"]
         let card_alias = req.body["card_alias"]
@@ -326,72 +271,9 @@ validated_post(
         res.status(200).json({
             sucsessful:true
         })
-    },
-    true
+    }
 )
-documented_get(
-    app,
-    "/api/get_userid","gets the userid",
-    undefined,
-    "frontend",
-    {
-        type:"object",
-        properties:{
-            id:{
-                type:"string"
-            }
-        }
-    },
-    (req,res,uid)=>{
-        res.status(200).json({
-            id:uid
-        })
-    },
-    true
-)
-
-validated_post(
-    app,
-    "/api/checkins", "gives the timestamped checkins/outs",
-    undefined,
-    "frontend",
-    {
-        type:"object",
-        required: ["timestamp","user_id"],
-        properties: {
-            timestamp:{
-                type:"number"
-            },
-            user_id:{
-                type:"string"
-            }
-        }
-    },
-    {
-        type:"array",
-        items:{
-            type:"object",
-            properties: {
-                "Timestamp":{
-                    type: "number"
-                },
-                "Checkin":{
-                    type: "boolean"
-                }
-            }
-        }
-    },
-    async (req,res,uid)=>{
-        let timestamp = req.body["timestamp"]
-        let user_id = req.body["user_id"]
-        let date = new Date(timestamp);//new Date(2026,8,28,0,0,0,0);
-        let db_response = await db.get_checkins(user_id,date.getTime());
-        res.status(200).json(db_response)
-    },
-    true
-)
-
-documented_get(
+validation.documented_get(
     app,
     "/api/get_users","gets all users",
     undefined,
@@ -410,10 +292,24 @@ documented_get(
             }
         }
     },
+    true,[middlewares.authenticate("admin")],
     async (req,res,uid) => {
         let data = await db.get_all_users()
         res.status(200).json(data)
     }
+)
+validation.documented_get(app,
+    "/api/get_aliases","gets all card aliases",
+    undefined,
+    "admin",
+    {
+        type:"array",
+        items:{
+            type:"string"
+        }
+    },
+    true,[middlewares.authenticate("admin")],
+    (req,res,uid)=>{},
 )
 
 app.get("/api/export/download",async (req,res)=>{
@@ -458,7 +354,7 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(
         "version": "1.0.0",
         "description": ""
     },
-    "paths": paths,
+    "paths": validation.get_documentation(),
     components:{
         securitySchemes:{
             bearerAuth:{
@@ -476,19 +372,6 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(
 }
 ));
 
-documented_get(app,
-    "/api/get_aliases","gets all card aliases",
-    undefined,
-    "admin",
-    {
-        type:"array",
-        items:{
-            type:"string"
-        }
-    },
-    (req,res,uid)=>{},
-    true
-)
 
 // start server
 function getLocalIP() {

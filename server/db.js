@@ -21,7 +21,8 @@ async function init(){
         "UserID UUID NOT NULL," +
         "Name TEXT NOT NULL," +
         "CardID TEXT," +
-        "PasswordHash BINARY(32) NOT NULL" +
+        "PasswordHash BINARY(32) NOT NULL," +
+        "Role TEXT" +
         ");"
     )
     pool.execute(
@@ -133,11 +134,19 @@ async function get_userid_from_name(name) {
     )
     return res[0].UserID;
 }
-async function get_all_users(name) {
+async function get_all_users() {
     let res = await pool.query(
         "SELECT UserID, Name from Users;"
     )
     return res;
+}
+
+async function get_role(uid) {
+    let res = await pool.query(
+        "SELECT Role from Users where UserID=?;",
+        [uid]
+    )
+    return res[0].Role;
 }
 module.exports = {
     init,
@@ -149,5 +158,6 @@ module.exports = {
     get_checkins,
     get_userid_from_name,
     get_all_users,
-    getEntriesInRange
+    getEntriesInRange,
+    get_role
 }
