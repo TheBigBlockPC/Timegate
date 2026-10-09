@@ -33,7 +33,7 @@ function resolve_alias(alias){
             return temp_alias.data
         }
     }
-    return undefined
+    return null
 }
 
 function get_aliases(){

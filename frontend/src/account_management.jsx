@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { getJWT } from './state'
 
-import { get_card_aliases, create_user, get_users } from './api';
+import { get_card_aliases, create_user, get_users, edit_user } from './api';
 
 import {StyledTable,StyledTableCell,StyledTableRow} from './StyledTable'
 
@@ -33,7 +33,7 @@ const style = {
   p: 4,
 };
 
-function AccountModal({open,onClose,action,onSubmit,name_val,role_val}){
+function AccountModal({open,onClose,edit,onSubmit,name_val,role_val}){
     const [role, setRole] = React.useState("");
     const [card, setCard] = React.useState("");
     const [name, setName] = React.useState("");
@@ -46,7 +46,15 @@ function AccountModal({open,onClose,action,onSubmit,name_val,role_val}){
         setCard("")
         let set_cards = async ()=>{
             let cards_response = await get_card_aliases(JWT)
-            if(cards_response) setCards(cards_response)
+            if(cards_response) {
+                cards_response = cards_response.map(card => {return {text:card,value:card}})
+                cards_response.push({text:"N/A",value:"null"})
+                if(edit){
+                    cards_response.push({text:"bestehende karte",value:"keep"})
+                    setCard("keep")
+                }
+                setCards(cards_response)
+            }
             //setCards(await )
         }
         set_cards()
@@ -59,7 +67,7 @@ function AccountModal({open,onClose,action,onSubmit,name_val,role_val}){
     >
         <Box sx={style}>
             <Typography id="modal-modal-title" variant="h6" component="h2">
-                {"Profil "+action}
+                {"Profil "+(edit ? "bearbeiten" : "erstellen")}
             </Typography>
             <Stack spacing={2} direction="column">
                 <TextField label="Name" variant="outlined" onChange={val=>{setName(val.target.value)}} value={name}/>
@@ -87,7 +95,7 @@ function AccountModal({open,onClose,action,onSubmit,name_val,role_val}){
                     onChange={event=>{setCard(event.target.value)}}
                     >
                     {cards.map((card_entry) => (
-                        <MenuItem value={card_entry}>{card_entry}</MenuItem>
+                        <MenuItem value={card_entry.value}>{card_entry.text}</MenuItem>
                     ))}
                     </Select>
                 </FormControl>
@@ -113,7 +121,7 @@ async function load_table(setRows){
 }
 
 export function AccountManagement(){
-    const [action, setAction] = React.useState("");
+    const [edit, setEdit] = React.useState(false);
     const [open, setOpen] = React.useState(false);
     const handleOpen = () => setOpen(true);
     const handleClose = () => {
@@ -124,6 +132,7 @@ export function AccountManagement(){
     const [rows, setRows] = React.useState([])
     const [role, setRole] = React.useState("");
     const [name, setName] = React.useState("");
+    const [selectedUid, setSelectedUid] = React.useState("");
     React.useEffect(()=>{
         load_table(setRows)
     },[])
@@ -131,7 +140,7 @@ export function AccountManagement(){
     <Stack spacing={2} direction="column">
         <Stack spacing={2} direction="row">
             <Button variant="contained" onClick={()=>{
-                setAction("erstellen")
+                setEdit(false)
                 handleOpen()
             }}>
                 Neues Profil
@@ -149,9 +158,10 @@ export function AccountManagement(){
                     <StyledTableCell align="center">
                         <Tooltip title="bearbeiten">
                             <IconButton onClick={()=>{
-                                setAction("bearbeiten")
+                                setEdit(true)
                                 setName(row.Name)
                                 setRole(row.Role)
+                                setSelectedUid(row.UserID)
                                 handleOpen()
                             }}>
                                 <EditIcon />
@@ -177,10 +187,16 @@ export function AccountManagement(){
             ))}
         </StyledTable>
     </Stack>
-    <AccountModal open={open} onClose={handleClose} action={action} onSubmit={(name,role,card)=>{
+    <AccountModal open={open} onClose={handleClose} edit={edit} onSubmit={async (name,role,card)=>{
         let JWT = getJWT()
-        create_user(JWT,name,role,card)
+        if(edit){
+            await edit_user(JWT,selectedUid,name,role,card)
+        }else{
+            await create_user(JWT,name,role,card)
+        }
+        
         handleClose()
+        load_table(setRows)
     }} name_val={name} role_val={role}></AccountModal>
     </>
 }

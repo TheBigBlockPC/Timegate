@@ -77,3 +77,22 @@ export async function create_user(jwt,name,role,card_alias){
     if(!create_res.ok) return false
     return true
 }
+
+export async function edit_user(jwt,uid,name,role,card_alias){
+    let create_res = await fetch(`${API_base}/edit_user`, {
+        cache: "no-store",
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            'Authorization': 'Bearer '+jwt
+        },
+        body: JSON.stringify({
+            user_id: uid,
+            name: name,
+            role: role,
+            card_alias: card_alias
+        })
+    })
+    if(!create_res.ok) return false
+    return true
+}

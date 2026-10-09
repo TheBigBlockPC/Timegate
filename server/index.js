@@ -291,7 +291,7 @@ validation.documented_get(
         }
     },
     true,[middlewares.authenticate("admin")],
-    async (req,res,uid) => {
+    async (req,res) => {
         let data = await db.get_all_users()
         res.status(200).json(data)
     }
@@ -312,6 +312,61 @@ validation.documented_get(app,
         res.status(200).json(card_aliases)
     },
 )
+validation.validated_post(app,
+    "/api/edit_user","edits a user",
+    undefined,
+    "admin",
+    {
+        type: "object",
+        required: ["user_id","name", "role", "card_alias"],
+        properties: {
+            user_id: {
+                type: "string"
+            },
+            name: {
+                type: "string"
+            },
+            role: {
+                type: "string",
+                description: "status: currently unused"
+            },
+            card_alias: {
+                type: "string"
+            }
+        }
+    },
+    {
+        type: "object",
+        properties:{
+            sucsessful:{
+                type:"boolean"
+            }
+        }
+    },
+    true,
+    [middlewares.authenticate("admin")],
+    async (req,res)=>{
+        let uid = req.body["user_id"]
+        let name = req.body["name"]
+        let role = req.body["role"]
+        let card_alias = req.body["card_alias"]
+        let card_id=undefined
+        if(card_alias=="null"){
+            card_id=null
+        }else if(card_alias=="keep"){
+            card_id=await db.get_card(uid)
+        }else{
+            card_id=aliases.resolve_alias(card_alias)
+            aliases.remove_alias(card_alias)
+        }
+        await db.update_user(uid,name,card_id,role)
+        res.status(200).json({
+            sucsessful:true
+        })
+    }
+)
+
+
 
 app.get("/api/export/download",async (req,res)=>{
     const { start,end,uid } = req.query;

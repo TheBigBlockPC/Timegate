@@ -148,6 +148,31 @@ async function get_role(uid) {
     )
     return res[0].Role;
 }
+
+async function get_card(user_id){
+    let res = await pool.query(
+        "SELECT CardID FROM Users "+
+        "WHERE UserID=?",
+        [user_id]
+    )
+    if(res.length == 0){
+        return false
+    }
+    return res[0]["CardID"]
+}
+
+async function update_user(uid,name,card_id,role) {
+    try {
+        await pool.execute(
+            "UPDATE Users SET Name=?, CardID=?, Role=? "+
+            "WHERE UserID=?",
+            [name,card_id,role,uid]
+        )
+        return true
+    } catch {
+        return false
+    }
+}
 module.exports = {
     init,
     create_user,
@@ -159,5 +184,7 @@ module.exports = {
     get_userid_from_name,
     get_all_users,
     getEntriesInRange,
-    get_role
+    get_role,
+    get_card,
+    update_user
 }
