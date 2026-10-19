@@ -195,6 +195,20 @@ async function get_disabled(uid) {
     )
     return res[0].Disabled;
 }
+
+async function set_password(uid, password) {
+    const password_hash = hash_password(password)
+    try {
+        await pool.execute(
+            "UPDATE Users SET PasswordHash=UNHEX(?) "+
+            "WHERE UserID=?",
+            [password_hash,uid]
+        )
+        return true
+    } catch {
+        return false
+    }
+}
 module.exports = {
     init,
     create_user,
@@ -210,5 +224,6 @@ module.exports = {
     get_card,
     get_disabled,
     update_user,
-    set_disabled
+    set_disabled,
+    set_password
 }

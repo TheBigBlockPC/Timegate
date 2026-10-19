@@ -410,6 +410,39 @@ validation.validated_post(
         })
     }
 )
+validation.validated_post(
+    app,
+    "/api/reset_password","resets the password of a user",
+    undefined,
+    "admin",
+    {
+        type:"object",
+        required: ["user_id"],
+        properties: {
+            "user_id":{
+                type: "string"
+            }
+        }
+    },
+    {
+        type: "object",
+        properties:{
+            sucsessful:{
+                type:"boolean"
+            }
+        }
+    },
+    true,[middlewares.authenticate("admin")],
+    async (req, res) => {
+        let user_id = req.body["user_id"]
+        
+        await db.set_password(user_id,process.env.DEFAULT_PASSWORD)
+
+        res.status(200).json({
+            sucsessful:true
+        })
+    }
+)
 
 
 app.get("/api/export/download",async (req,res)=>{

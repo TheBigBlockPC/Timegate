@@ -113,3 +113,19 @@ export async function set_user_disable(jwt,user_id,disabled){
     if(!create_res.ok) return false
     return true
 }
+
+export async function reset_password(jwt,user_id){
+    let create_res = await fetch(`${API_base}/reset_password`, {
+        cache: "no-store",
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            'Authorization': 'Bearer '+jwt
+        },
+        body: JSON.stringify({
+            user_id: user_id,
+        })
+    })
+    if(!create_res.ok) return false
+    return true
+}

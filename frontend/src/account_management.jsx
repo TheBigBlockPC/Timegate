@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { getJWT } from './state'
 
-import { get_card_aliases, create_user, get_users, edit_user, set_user_disable } from './api';
+import { get_card_aliases, create_user, get_users, edit_user, set_user_disable, reset_password } from './api';
 
 import {StyledTable,StyledTableCell,StyledTableRow} from './StyledTable'
 
@@ -168,7 +168,10 @@ export function AccountManagement(){
                             </IconButton>
                         </Tooltip>
                         <Tooltip title="Passwort zurücksetzen">
-                            <IconButton>
+                            <IconButton onClick={()=>{
+                                let JWT = getJWT()
+                                reset_password(JWT,row.UserID)
+                            }}>
                                 <LockResetIcon />
                             </IconButton>
                         </Tooltip>
