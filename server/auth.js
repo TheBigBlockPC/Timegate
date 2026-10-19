@@ -8,6 +8,8 @@ async function authenticate(username,password){
     let user_id = await db.login(username,password)
     if((user_id == null) && (username == "admin" && password == "admin")) user_id == "admin" // replace with actual auth code
     if(user_id == null) return null
+    let disabled = await db.get_disabled(user_id)
+    if(disabled) return null
     let payload = { user: user_id }
     const token = jwt.sign(payload, server_secret, { expiresIn: '1h' });
     return token

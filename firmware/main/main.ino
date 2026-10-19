@@ -288,12 +288,13 @@ void do_RFID(){
         DeserializationError error = deserializeJson(doc, http.getString());
 
         String name = doc["name"];
-        bool checkin = doc["checkin"];
-        lcd.setCursor(0,1);
-        lcd.print("Hallo, ");
-        lcd.print(name);
-        lcd.setCursor(0,2);
-        if(checkin){
+        String status = doc["status"];
+        //bool checkin = doc["checkin"];
+        if(status == "checkin"){
+          lcd.setCursor(0,1);
+          lcd.print("Hallo, ");
+          lcd.print(name);
+          lcd.setCursor(0,2);
           lcd.print("Status: Eingebucht");
           digitalWrite(BUZZER,HIGH);
           delay(200);
@@ -302,11 +303,24 @@ void do_RFID(){
           digitalWrite(BUZZER,HIGH);
           delay(200);
           digitalWrite(BUZZER,LOW);
-        }else{
+        }else if(status == "checkinout"){
+          lcd.setCursor(0,1);
+          lcd.print("Hallo, ");
+          lcd.print(name);
+          lcd.setCursor(0,2);
           lcd.print("Status: Ausgebucht");
           digitalWrite(BUZZER,HIGH);
           delay(500);
           digitalWrite(BUZZER,LOW);
+        }else if(status == "new"){
+          lcd.setCursor(0,1);
+          lcd.print("Karte hinzugefuegt:");
+          lcd.setCursor(0,2);
+          lcd.print("Alias: ");
+          lcd.print(name);
+        }else if(status == "blocked"){
+          lcd.setCursor(0,1);
+          lcd.print("Account gesperrt");
         }
       }else{
         lcd.setCursor(0,1);

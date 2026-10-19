@@ -14,6 +14,10 @@ function authenticate(role_val){
             return res.status(401).json({ error: 'Invallid or not authenticated token' });
         }
         req.uid = uid
+        let disabled = await db.get_disabled(uid);
+        if(disabled){
+            return res.status(401).json({ error: 'No permission' });
+        }
         let role = await db.get_role(uid);
         let permissions_entry = Permissions[role.toLowerCase()]
         if(!(permissions_entry.includes(role_val.toLowerCase()))){

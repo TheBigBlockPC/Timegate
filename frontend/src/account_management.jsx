@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { getJWT } from './state'
 
-import { get_card_aliases, create_user, get_users, edit_user } from './api';
+import { get_card_aliases, create_user, get_users, edit_user, set_user_disable } from './api';
 
 import {StyledTable,StyledTableCell,StyledTableRow} from './StyledTable'
 
@@ -10,7 +10,6 @@ import Stack from '@mui/material/Stack';
 import IconButton from '@mui/material/IconButton';
 import EditIcon from '@mui/icons-material/Edit';
 import ArchiveIcon from '@mui/icons-material/Archive';
-import BlockIcon from '@mui/icons-material/Block';
 import LockResetIcon from '@mui/icons-material/LockReset';
 import Modal from '@mui/material/Modal';
 import Box from '@mui/material/Box';
@@ -21,7 +20,8 @@ import MenuItem from '@mui/material/MenuItem';
 import FormControl from '@mui/material/FormControl';
 import InputLabel from '@mui/material/InputLabel';
 import Tooltip from '@mui/material/Tooltip';
-
+import PersonOffOutlinedIcon from '@mui/icons-material/PersonOffOutlined';
+import HowToRegOutlinedIcon from '@mui/icons-material/HowToRegOutlined';
 const style = {
   position: 'absolute',
   top: '50%',
@@ -177,9 +177,13 @@ export function AccountManagement(){
                                 <ArchiveIcon />
                             </IconButton>
                         </Tooltip>
-                        <Tooltip title="deaktivieren">
-                            <IconButton>
-                                <BlockIcon />
+                        <Tooltip title={row.Disabled ? "aktivieren" : "deaktivieren"}>
+                            <IconButton onClick={async ()=>{
+                                let JWT = getJWT()
+                                await set_user_disable(JWT,row.UserID,!row.Disabled)
+                                load_table(setRows)
+                            }}>
+                                {row.Disabled ? <HowToRegOutlinedIcon /> : <PersonOffOutlinedIcon />}
                             </IconButton>
                         </Tooltip>
                     </StyledTableCell>

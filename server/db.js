@@ -22,7 +22,8 @@ async function init(){
         "Name TEXT NOT NULL," +
         "CardID TEXT," +
         "PasswordHash BINARY(32) NOT NULL," +
-        "Role TEXT" +
+        "Role TEXT," +
+        "Disabled BOOLEAN NOT NULL DEFAULT false"+
         ");"
     )
     pool.execute(
@@ -136,7 +137,7 @@ async function get_userid_from_name(name) {
 }
 async function get_all_users() {
     let res = await pool.query(
-        "SELECT UserID, Name, Role from Users;"
+        "SELECT UserID, Name, Role, Disabled from Users;"
     )
     return res;
 }
@@ -173,6 +174,27 @@ async function update_user(uid,name,card_id,role) {
         return false
     }
 }
+
+async function set_disabled(uid,disabled) {
+    try {
+        await pool.execute(
+            "UPDATE Users SET Disabled=? "+
+            "WHERE UserID=?",
+            [disabled,uid]
+        )
+        return true
+    } catch {
+        return false
+    }
+}
+
+async function get_disabled(uid) {
+    let res = await pool.query(
+        "SELECT Disabled from Users where UserID=?;",
+        [uid]
+    )
+    return res[0].Disabled;
+}
 module.exports = {
     init,
     create_user,
@@ -186,5 +208,7 @@ module.exports = {
     getEntriesInRange,
     get_role,
     get_card,
-    update_user
+    get_disabled,
+    update_user,
+    set_disabled
 }

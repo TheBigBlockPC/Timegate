@@ -82,13 +82,13 @@ validation.validated_post(
     {
         type:"object",
         properties: {
-            checkin: {
-                type: "bool",
-                description: "true if checking in, false when checkin out"
-            },
             name: {
                 type: "string",
                 description: "the name"
+            },
+            status: {
+                type: "string",
+                description: "status information"
             }
         }
     },
@@ -104,15 +104,23 @@ validation.validated_post(
             console.log(timestamp);
             console.log(alias)
             res.status(200).json({
-                checkin: true,
+                status: "new",
                 name: alias
             })
         }else{
+            let disabled = await db.get_disabled(user_data.uid)
+            if(disabled){
+                res.status(200).json({
+                    status: "blocked",
+                    name: "BLOCKIERT"
+                })
+                return
+            }
             let checkin = !(await db.get_checkin_state(user_data.uid))
             db.add_checkin_event(user_data.uid,timestamp,checkin)
             console.log(timestamp);
             res.status(200).json({
-                checkin: checkin,
+                status: checkin ? "checkin" : "checkinout",
                 name: user_data.name
             })
         }
@@ -365,7 +373,43 @@ validation.validated_post(app,
         })
     }
 )
+validation.validated_post(
+    app,
+    "/api/set_disabled","disables a account",
+    undefined,
+    "admin",
+    {
+        type: "object",
+        required: ["user_id", "disabled"],
+        properties: {
+            "user_id":{
+                type: "string"
+            },
+            "disabled":{
+                type: "boolean"
+            }
+        }
+    },
+    {
+        type: "object",
+        properties:{
+            sucsessful:{
+                type:"boolean"
+            }
+        }
+    },
+    true, [middlewares.authenticate("admin")],
+    async (req, res) => {
+        let user_id = req.body["user_id"]
+        let disabled = req.body["disabled"]
+        
+        await db.set_disabled(user_id,disabled)
 
+        res.status(200).json({
+            sucsessful:true
+        })
+    }
+)
 
 
 app.get("/api/export/download",async (req,res)=>{

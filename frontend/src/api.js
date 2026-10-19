@@ -96,3 +96,20 @@ export async function edit_user(jwt,uid,name,role,card_alias){
     if(!create_res.ok) return false
     return true
 }
+
+export async function set_user_disable(jwt,user_id,disabled){
+    let create_res = await fetch(`${API_base}/set_disabled`, {
+        cache: "no-store",
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            'Authorization': 'Bearer '+jwt
+        },
+        body: JSON.stringify({
+            user_id: user_id,
+            disabled: disabled
+        })
+    })
+    if(!create_res.ok) return false
+    return true
+}
