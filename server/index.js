@@ -508,7 +508,7 @@ validation.documented_get(
     }
 )
 
-app.get("/api/export/download",async (req,res)=>{
+app.get("/api/export/download",middlewares.authenticate_get("admin"),async (req,res)=>{
     const { start,end,uid } = req.query;
     const start_timestamp = new Date(Number(start))
     const end_timestamp = new Date(Number(end))

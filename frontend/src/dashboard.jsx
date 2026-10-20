@@ -100,7 +100,7 @@ export function Dashboard(){
       ))}
     </StyledTable>
     <span>{"Wochenarbeitszeit: "+getTimeLengthString(totalTimeWorkedWeekly)}</span>
-    <Box
+    {(weekdayTitle != null) ? <Box
     sx={{
       borderRadius: 1,
       bgcolor: 'action.hover',
@@ -110,7 +110,7 @@ export function Dashboard(){
         {"Tagesübersicht "+weekdayTitle}
       </Typography>
       <TimelineComponent checkins={checkins}></TimelineComponent>
-    </Box>
+    </Box>:undefined}
     </Stack>
     
 }
