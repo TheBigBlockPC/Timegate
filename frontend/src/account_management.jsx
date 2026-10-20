@@ -176,9 +176,9 @@ export function AccountManagement(){
                             </IconButton>
                         </Tooltip>
                         <Tooltip title="archivieren">
-                            <IconButton onClick={()=>{
+                            <IconButton onClick={async ()=>{
                                 let JWT = getJWT()
-                                set_user_archived(JWT,row.UserID,true)
+                                await set_user_archived(JWT,row.UserID,true)
                                 load_table(setRows)
                             }}>
                                 <ArchiveIcon />

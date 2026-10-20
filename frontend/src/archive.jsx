@@ -46,9 +46,9 @@ export function Archive(){
                         }}>
                             <InfoIcon />
                         </IconButton>
-                        <IconButton onClick={()=>{
+                        <IconButton onClick={async ()=>{
                             let JWT = getJWT()
-                            set_user_archived(JWT,row.UserID,false)
+                            await set_user_archived(JWT,row.UserID,false)
                             load_table(setRows)
                         }}>
                             <UnarchiveIcon/>
