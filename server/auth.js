@@ -10,6 +10,8 @@ async function authenticate(username,password){
     if(user_id == null) return null
     let disabled = await db.get_disabled(user_id)
     if(disabled) return null
+    let archived = await db.get_archived(user_id)
+    if(archived) return null
     let payload = { user: user_id }
     const token = jwt.sign(payload, server_secret, { expiresIn: '1h' });
     return token

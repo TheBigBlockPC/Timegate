@@ -129,3 +129,34 @@ export async function reset_password(jwt,user_id){
     if(!create_res.ok) return false
     return true
 }
+
+export async function set_user_archived(jwt,user_id,archived){
+    let create_res = await fetch(`${API_base}/set_archived`, {
+        cache: "no-store",
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            'Authorization': 'Bearer '+jwt
+        },
+        body: JSON.stringify({
+            user_id: user_id,
+            archived: archived
+        })
+    })
+    if(!create_res.ok) return false
+    return true
+}
+
+export async function get_archived_users(jwt){
+    let users_res = await fetch(`${API_base}/get_archived_users`, {
+        cache: "no-store",
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json",
+            'Authorization': 'Bearer '+jwt
+        }
+    })
+    if(!users_res.ok) return undefined
+    let users = await users_res.json()
+    return users
+}

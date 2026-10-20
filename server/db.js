@@ -23,7 +23,8 @@ async function init(){
         "CardID TEXT," +
         "PasswordHash BINARY(32) NOT NULL," +
         "Role TEXT," +
-        "Disabled BOOLEAN NOT NULL DEFAULT false"+
+        "Disabled BOOLEAN NOT NULL DEFAULT false,"+
+        "Archived BOOLEAN NOT NULL DEFAULT false"+
         ");"
     )
     pool.execute(
@@ -137,7 +138,7 @@ async function get_userid_from_name(name) {
 }
 async function get_all_users() {
     let res = await pool.query(
-        "SELECT UserID, Name, Role, Disabled from Users;"
+        "SELECT UserID, Name, Role, Disabled from Users WHERE !Archived;"
     )
     return res;
 }
@@ -209,6 +210,33 @@ async function set_password(uid, password) {
         return false
     }
 }
+
+async function set_archived(uid,archived) {
+    try {
+        await pool.execute(
+            "UPDATE Users SET Archived=? "+
+            "WHERE UserID=?",
+            [archived,uid]
+        )
+        return true
+    } catch {
+        return false
+    }
+}
+async function get_archived(uid) {
+    let res = await pool.query(
+        "SELECT Archived from Users where UserID=?;",
+        [uid]
+    )
+    return res[0].Archived;
+}
+
+async function get_all_archived_users() {
+    let res = await pool.query(
+        "SELECT UserID, Name, Role, Disabled from Users WHERE Archived;"
+    )
+    return res;
+}
 module.exports = {
     init,
     create_user,
@@ -225,5 +253,8 @@ module.exports = {
     get_disabled,
     update_user,
     set_disabled,
-    set_password
+    set_password,
+    get_archived,
+    set_archived,
+    get_all_archived_users
 }

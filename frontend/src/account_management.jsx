@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { getJWT } from './state'
 
-import { get_card_aliases, create_user, get_users, edit_user, set_user_disable, reset_password } from './api';
+import { get_card_aliases, create_user, get_users, edit_user, set_user_disable, reset_password, set_user_archived } from './api';
 
 import {StyledTable,StyledTableCell,StyledTableRow} from './StyledTable'
 
@@ -176,7 +176,11 @@ export function AccountManagement(){
                             </IconButton>
                         </Tooltip>
                         <Tooltip title="archivieren">
-                            <IconButton>
+                            <IconButton onClick={()=>{
+                                let JWT = getJWT()
+                                set_user_archived(JWT,row.UserID,true)
+                                load_table(setRows)
+                            }}>
                                 <ArchiveIcon />
                             </IconButton>
                         </Tooltip>

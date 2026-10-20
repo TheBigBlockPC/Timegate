@@ -109,7 +109,8 @@ validation.validated_post(
             })
         }else{
             let disabled = await db.get_disabled(user_data.uid)
-            if(disabled){
+            let archived = await db.get_archived(user_data.uid)
+            if(disabled | archived){
                 res.status(200).json({
                     status: "blocked",
                     name: "BLOCKIERT"
@@ -443,7 +444,69 @@ validation.validated_post(
         })
     }
 )
+validation.validated_post(
+    app,
+    "/api/set_archived","archives a account",
+    undefined,
+    "admin",
+    {
+        type: "object",
+        required: ["user_id", "archived"],
+        properties: {
+            "user_id":{
+                type: "string"
+            },
+            "archived":{
+                type: "boolean"
+            }
+        }
+    },
+    {
+        type: "object",
+        properties:{
+            sucsessful:{
+                type:"boolean"
+            }
+        }
+    },
+    true, [middlewares.authenticate("admin")],
+    async (req, res) => {
+        let user_id = req.body["user_id"]
+        let archived = req.body["archived"]
+        
+        await db.set_archived(user_id,archived)
 
+        res.status(200).json({
+            sucsessful:true
+        })
+    }
+)
+
+validation.documented_get(
+    app,
+    "/api/get_archived_users","gets all archived users",
+    undefined,
+    "admin",
+    {
+        type:"array",
+        items:{
+            type:"object",
+            properties: {
+                "UserID":{
+                    type: "string"
+                },
+                "Name":{
+                    type: "string"
+                }
+            }
+        }
+    },
+    true,[middlewares.authenticate("admin")],
+    async (req,res) => {
+        let data = await db.get_all_archived_users()
+        res.status(200).json(data)
+    }
+)
 
 app.get("/api/export/download",async (req,res)=>{
     const { start,end,uid } = req.query;

@@ -18,6 +18,10 @@ function authenticate(role_val){
         if(disabled){
             return res.status(401).json({ error: 'No permission' });
         }
+        let archived = await db.get_archived(uid)
+        if(archived){
+            return res.status(401).json({ error: 'No permission' });
+        }
         let role = await db.get_role(uid);
         let permissions_entry = Permissions[role.toLowerCase()]
         if(!(permissions_entry.includes(role_val.toLowerCase()))){
