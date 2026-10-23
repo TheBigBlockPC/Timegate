@@ -34,6 +34,20 @@ async function init(){
         "Checkin BOOLEAN NOT NULL" +
         ");"
     )
+    pool.execute(
+        "CREATE TABLE IF NOT EXISTS Log ("+
+        "Modified_by UUID NOT NULL," +
+        "Affected_user UUID NOT NULL," +
+        "Edit_imestamp TIMESTAMP NOT NULL," +
+        "Operation TEXT NOT NULL," +
+
+        "Prev_Timestamp TIMESTAMP," +
+        "Prev_Checkin BOOLEAN," +
+
+        "Now_Timestamp TIMESTAMP," +
+        "Now_Checkin BOOLEAN" +
+        ");"
+    )
 }
 
 async function create_user(name,card_id,role){
@@ -236,6 +250,10 @@ async function get_all_archived_users() {
         "SELECT UserID, Name, Role, Disabled from Users WHERE Archived;"
     )
     return res;
+}
+
+async function name(params) {
+    
 }
 module.exports = {
     init,

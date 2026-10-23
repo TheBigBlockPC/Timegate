@@ -14,7 +14,7 @@ import {geet_work_metrics,generate_timeframe} from './checkin_time_handling'
 import IconButton from '@mui/material/IconButton';
 import InfoIcon from '@mui/icons-material/Info';
 
-import {TimelineComponent} from './Timeline'
+import {CheckinTimelineComponent} from './Timeline'
 
 import Box from '@mui/material/Box';
 
@@ -109,7 +109,7 @@ export function Dashboard(){
       <Typography variant="h1" gutterBottom align='center'>
         {"Tagesübersicht "+weekdayTitle}
       </Typography>
-      <TimelineComponent checkins={checkins}></TimelineComponent>
+      <CheckinTimelineComponent checkins={checkins}></CheckinTimelineComponent>
     </Box>:undefined}
     </Stack>
     

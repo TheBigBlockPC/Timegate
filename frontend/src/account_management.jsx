@@ -77,7 +77,7 @@ function AccountModal({open,onClose,edit,onSubmit,name_val,role_val}){
                     labelId="demo-simple-select-label"
                     id="demo-simple-select"
                     value={role}
-                    label="Age"
+                    label="Rolle"
                     onChange={event=>{setRole(event.target.value)}}
                     >
                     {roles.map((role_entry) => (
@@ -91,7 +91,7 @@ function AccountModal({open,onClose,edit,onSubmit,name_val,role_val}){
                     labelId="demo-simple-select-label"
                     id="demo-simple-select"
                     value={card}
-                    label="Age"
+                    label="Karte"
                     onChange={event=>{setCard(event.target.value)}}
                     >
                     {cards.map((card_entry) => (
