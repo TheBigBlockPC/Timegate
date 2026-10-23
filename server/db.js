@@ -252,8 +252,18 @@ async function get_all_archived_users() {
     return res;
 }
 
-async function name(params) {
-    
+async function delete_checkin(user_id, timestamp) {
+    try {
+        await pool.execute(
+            "DELETE FROM Checkin "+
+            "WHERE UserID=? " +
+            "AND Timestamp=FROM_UNIXTIME(?)",
+            [user_id, timestamp]
+        )
+        return true
+    } catch {
+        return false
+    }
 }
 module.exports = {
     init,
@@ -274,5 +284,6 @@ module.exports = {
     set_password,
     get_archived,
     set_archived,
-    get_all_archived_users
+    get_all_archived_users,
+    delete_checkin
 }

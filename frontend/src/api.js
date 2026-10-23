@@ -160,3 +160,20 @@ export async function get_archived_users(jwt){
     let users = await users_res.json()
     return users
 }
+
+export async function delete_checkin(jwt,user_id,timestamp) {
+    let create_res = await fetch(`${API_base}/edit/delete`, {
+        cache: "no-store",
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            'Authorization': 'Bearer '+jwt
+        },
+        body: JSON.stringify({
+            user_id: user_id,
+            timestamp: timestamp
+        })
+    })
+    if(!create_res.ok) return false
+    return true
+}

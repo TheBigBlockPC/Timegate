@@ -481,7 +481,6 @@ validation.validated_post(
         })
     }
 )
-
 validation.documented_get(
     app,
     "/api/get_archived_users","gets all archived users",
@@ -505,6 +504,44 @@ validation.documented_get(
     async (req,res) => {
         let data = await db.get_all_archived_users()
         res.status(200).json(data)
+    }
+)
+validation.validated_post(
+    app,
+    "/api/edit/delete","deletes a checkin entry",
+    undefined,
+    "admin",
+    {
+        type:"object",
+        required: ["user_id", "timestamp"],
+        properties:{
+            "user_id":{
+                type:"string"
+            },
+            "timestamp":{
+                type:"integer"
+            }
+        }
+    },
+    {
+        type: "object",
+        properties:{
+            sucsessful:{
+                type:"boolean"
+            }
+        }
+    },
+    true,[middlewares.authenticate("admin")],
+    async (req, res) => {
+        let affected_user = req.body["user_id"]
+        let modified_by = req.uid
+        let timestamp = req.body["timestamp"]
+        
+        console.log(modified_by)
+        await db.delete_checkin(affected_user,timestamp/1000)
+        res.status(200).json({
+            sucsessful:true
+        })
     }
 )
 

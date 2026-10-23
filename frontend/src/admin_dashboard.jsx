@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { getJWT } from './state'
 import CircleIcon from '@mui/icons-material/Circle';
-import { get_checkins, get_users } from './api';
+import { get_checkins, get_users, delete_checkin } from './api';
 
 import {StyledTable,StyledTableCell,StyledTableRow} from './StyledTable'
 
@@ -20,9 +20,7 @@ import { LocalizationProvider } from '@mui/x-date-pickers';
 import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
 import {Export} from "./export"
-
-import LoginIcon from '@mui/icons-material/Login';
-import LogoutIcon from '@mui/icons-material/Logout';
+import dayjs from 'dayjs';
 
 import AddIcon from '@mui/icons-material/Add';
 const style = {
@@ -98,6 +96,9 @@ async function load_checkins(setCheckins,uid){
 
 function Edit({open,onClose,uid}){
   const [rows, setRows] = React.useState([])
+  const [selectedTime, setSelectedTime] = React.useState(null);
+  const [selectedCheckin, setSelectedCheckin] = React.useState(null);
+  const [mode, setMode] = React.useState("none")
   React.useEffect(()=>{
     if(open == false) {
       setRows([])
@@ -123,7 +124,10 @@ function Edit({open,onClose,uid}){
             justifyContent: "space-between"
           }}>
             Buchungen
-            <Button variant="outlined">
+            <Button variant="outlined" onClick={()=>{
+              setSelectedTime(dayjs(Date.now()))
+              setMode("create")
+            }}>
               <AddIcon></AddIcon>
               Hinzufügen
             </Button>
@@ -139,19 +143,29 @@ function Edit({open,onClose,uid}){
                 <StyledTableCell align="center">{timestamp_string}</StyledTableCell>
                 <StyledTableCell align="center">{row.Checkin ? "kommen" : "gehen"}</StyledTableCell>
                 <StyledTableCell align="center">
-                  <IconButton>
+                  <IconButton onClick={()=>{
+                    setSelectedTime(dayjs(row.Timestamp))
+                    setMode("edit")
+                  }}>
                     <EditIcon/>
                   </IconButton>
-                  <IconButton>
+                  <IconButton onClick={async ()=>{
+                    let JWT = getJWT()
+                    await delete_checkin(JWT,uid,row.Timestamp)
+                    load_checkins(setRows,uid)
+                  }}>
                     <DeleteForeverIcon color='error'/>
                   </IconButton>
                 </StyledTableCell>
               </StyledTableRow>
             })}
           </StyledTable>
-          <Box>
+          { (mode != "none") ? <Box>
             <Stack spacing={2} direction="column">
-              Neue Buchung
+              {
+                (mode == "create") ? "Neue Buchung" : "Buchung bearbeiten"
+              }
+              
               <Stack spacing={2} direction="row">
                 <LocalizationProvider dateAdapter={AdapterDayjs}>
                   <TimeField
@@ -160,15 +174,21 @@ function Edit({open,onClose,uid}){
                     sx={{
                       width:'100%'
                     }}
+                    value={selectedTime}
+                    onChange={val => {
+                      setSelectedTime(val)
+                      console.log(val.toDate())
+                    }}
                   />
                   <Select
                   labelId="demo-simple-select-label"
                   id="demo-simple-select"
                   label="Typ"
-                  value="kommen"
-                    sx={{
-                      width:'100%'
-                    }}
+                  value={selectedCheckin}
+                  sx={{
+                    width:'100%'
+                  }}
+                  onChange={event => {setSelectedCheckin(event.target.value)}}
                   >
                     <MenuItem value="kommen">Kommen</MenuItem>
                     <MenuItem value="gehen">Gehen</MenuItem>
@@ -176,15 +196,19 @@ function Edit({open,onClose,uid}){
                 </LocalizationProvider>
               </Stack>
               <Stack spacing={2} direction="row" sx={{justifyContent:'right'}}>
-                <Button variant="outlined">
+                <Button variant="outlined" onClick={()=>{
+                  setMode("none")
+                }}>
                   Abbrechen
                 </Button>
-                <Button variant="contained">
+                <Button variant="contained" onClick={()=>{
+                  setMode("none")
+                }}>
                   Übernehmen
                 </Button>
               </Stack>
             </Stack>
-          </Box>
+          </Box>:undefined}
         </Stack>
       </Box>
     </Modal>
