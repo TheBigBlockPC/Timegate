@@ -231,6 +231,28 @@ validation.validated_post(
         res.status(200).json(db_response)
     }
 )
+validation.documented_get(
+    app, 
+    "/api/role", "gets your role",
+    undefined,
+    "frontend",
+    {
+        type:"object",
+        properties: {
+            "role":{
+                type: "string"
+            }
+        }
+    },
+    true,[middlewares.authenticate("*")],
+    async (req,res)=>{
+        let uid = req.uid
+        let role = await db.get_role(uid);
+        res.status(200).json({
+            "role":role
+        })
+    }
+)
 
 // admin APIs
 validation.validated_post(

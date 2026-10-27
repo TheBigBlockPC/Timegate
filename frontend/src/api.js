@@ -212,3 +212,17 @@ export async function edit_checkin(jwt,user_id,source_timestamp,timestamp,checki
     if(!create_res.ok) return false
     return true
 }
+
+export async function get_role(jwt){
+    let uid_res = await fetch(`${API_base}/role`, {
+        cache: "no-store",
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json",
+            'Authorization': 'Bearer '+jwt
+        }
+    })
+    if(!uid_res.ok) return undefined
+    let role = (await uid_res.json())["role"]
+    return role
+}

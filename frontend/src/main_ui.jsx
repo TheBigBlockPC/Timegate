@@ -6,6 +6,8 @@ import {Dashboard} from './dashboard'
 import {AdminDashboard} from './admin_dashboard'
 import {AccountManagement} from './account_management'
 import {Archive} from './archive'
+import { getJWT } from './state'
+import { get_role } from './api';
 function CustomTabPanel(props) {
   const { children, value, index, ...other } = props;
 
@@ -29,22 +31,34 @@ function a11yProps(index) {
     'aria-controls': `simple-tabpanel-${index}`,
   };
 }
-
+async function set_is_admin(setIsAdmin) {
+  let JWT = getJWT()
+  let role = (await get_role(JWT)).toLocaleLowerCase()
+  if(role == "admin"){
+    setIsAdmin(true)
+  }
+  if(role == "ausbilder"){
+    setIsAdmin(true)
+  }
+}
 export function MainUI() {
   const [value, setValue] = React.useState(0);
-
+  const [isAdmin, setIsAdmin] = React.useState(false);
   const handleChange = (event, newValue) => {
     setValue(newValue);
   };
 
+  React.useEffect(()=>{
+    set_is_admin(setIsAdmin)
+  },[])
   return (
     <Box sx={{ width: '100%' }}>
       <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
         <Tabs value={value} onChange={handleChange} aria-label="basic tabs example">
           <Tab label="Dashboard" {...a11yProps(0)} />
-          <Tab label="Admin Dashboard" {...a11yProps(1)} />
-          <Tab label="Accounts Dashboard" {...a11yProps(2)} />
-          <Tab label="Archiv" {...a11yProps(3)} />
+          {isAdmin ? <Tab label="Admin Dashboard" {...a11yProps(1)} /> : undefined}
+          {isAdmin ? <Tab label="Accounts Dashboard" {...a11yProps(2)} /> : undefined}
+          {isAdmin ? <Tab label="Archiv" {...a11yProps(3)} /> : undefined}
         </Tabs>
       </Box>
       <CustomTabPanel value={value} index={0}>
