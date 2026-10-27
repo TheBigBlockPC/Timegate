@@ -265,6 +265,72 @@ async function delete_checkin(user_id, timestamp) {
         return false
     }
 }
+
+async function edit_checkin_event(user_id, source_timestamp, timestamp, checkin){
+    pool.execute(
+        "UPDATE Checkin "+
+        "SET Timestamp=FROM_UNIXTIME(?), Checkin=? "+
+        "WHERE UserID=? AND Timestamp=FROM_UNIXTIME(?)",
+        [timestamp,checkin,user_id,source_timestamp]
+    )
+}
+
+async function log_action(
+    modified_by, affected_user,
+    operation,
+
+    prev_timestamp, prev_checkin,
+    timestamp, checkin
+
+) {
+    let edit_imestamp = Date.now()/1000
+    if(prev_timestamp != null) prev_timestamp /= 1000
+    if(timestamp != null) timestamp /= 1000
+    await pool.execute(
+        "INSERT INTO Log ("+
+        "Modified_by," +
+        "Affected_user," +
+        "Edit_imestamp," +
+        "Operation," +
+
+        "Prev_Timestamp," +
+        "Prev_Checkin," +
+
+        "Now_Timestamp," +
+        "Now_Checkin" +
+        ") "+
+        "VALUES (?,?,FROM_UNIXTIME(?),?,FROM_UNIXTIME(?),?,FROM_UNIXTIME(?),?)",
+        [
+            modified_by,affected_user,
+            edit_imestamp, operation,
+            prev_timestamp, prev_checkin,
+            timestamp, checkin
+        ]
+    )
+}
+
+async function log_create(modified_by, affected_user, timestamp, checkin) {
+    await log_action(modified_by,affected_user,"create",null,null,timestamp,checkin)
+}
+async function log_delete(modified_by, affected_user, timestamp, checkin) {
+    await log_action(modified_by,affected_user,"delete",timestamp,checkin,null,null)
+}
+async function log_edit(
+    modified_by, affected_user,
+
+    prev_timestamp, prev_checkin,
+    timestamp, checkin
+) {
+    await log_action(modified_by, affected_user, "edit", prev_timestamp, prev_checkin, timestamp, checkin)
+}
+
+async function get_is_checkin(uid,timestamp) {
+    let res = await pool.query(
+        "SELECT Checkin FROM Checkin WHERE UserID=? AND Timestamp=FROM_UNIXTIME(?);",
+        [uid,timestamp/1000]
+    )
+    return res[0].Checkin;
+}
 module.exports = {
     init,
     create_user,
@@ -285,5 +351,10 @@ module.exports = {
     get_archived,
     set_archived,
     get_all_archived_users,
-    delete_checkin
+    delete_checkin,
+    edit_checkin_event,
+
+    log_create, log_delete, log_edit,
+
+    get_is_checkin
 }

@@ -177,3 +177,38 @@ export async function delete_checkin(jwt,user_id,timestamp) {
     if(!create_res.ok) return false
     return true
 }
+export async function add_checkin(jwt,user_id,timestamp,checkin) {
+    let create_res = await fetch(`${API_base}/edit/add`, {
+        cache: "no-store",
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            'Authorization': 'Bearer '+jwt
+        },
+        body: JSON.stringify({
+            user_id: user_id,
+            timestamp: timestamp,
+            checkin: checkin
+        })
+    })
+    if(!create_res.ok) return false
+    return true
+}
+export async function edit_checkin(jwt,user_id,source_timestamp,timestamp,checkin) {
+    let create_res = await fetch(`${API_base}/edit/edit`, {
+        cache: "no-store",
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            'Authorization': 'Bearer '+jwt
+        },
+        body: JSON.stringify({
+            user_id: user_id,
+            source_timestamp: source_timestamp,
+            timestamp: timestamp,
+            checkin: checkin
+        })
+    })
+    if(!create_res.ok) return false
+    return true
+}

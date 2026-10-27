@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { getJWT } from './state'
 import CircleIcon from '@mui/icons-material/Circle';
-import { get_checkins, get_users, delete_checkin } from './api';
+import { get_checkins, get_users, delete_checkin, add_checkin, edit_checkin } from './api';
 
 import {StyledTable,StyledTableCell,StyledTableRow} from './StyledTable'
 
@@ -97,7 +97,8 @@ async function load_checkins(setCheckins,uid){
 function Edit({open,onClose,uid}){
   const [rows, setRows] = React.useState([])
   const [selectedTime, setSelectedTime] = React.useState(null);
-  const [selectedCheckin, setSelectedCheckin] = React.useState(null);
+  const [editTime, setEditTime] = React.useState(null);
+  const [selectedCheckin, setSelectedCheckin] = React.useState("kommen");
   const [mode, setMode] = React.useState("none")
   React.useEffect(()=>{
     if(open == false) {
@@ -145,6 +146,7 @@ function Edit({open,onClose,uid}){
                 <StyledTableCell align="center">
                   <IconButton onClick={()=>{
                     setSelectedTime(dayjs(row.Timestamp))
+                    setEditTime(row.Timestamp)
                     setMode("edit")
                   }}>
                     <EditIcon/>
@@ -201,7 +203,17 @@ function Edit({open,onClose,uid}){
                 }}>
                   Abbrechen
                 </Button>
-                <Button variant="contained" onClick={()=>{
+                <Button variant="contained" onClick={async ()=>{
+                  let JWT = getJWT()
+                  let timesstamp = selectedTime.toDate().getTime()
+                  let checkin = selectedCheckin == "kommen"
+                  if(mode == "create"){
+                    await add_checkin(JWT,uid,timesstamp,checkin)
+                  }
+                  if(mode == "edit"){
+                    await edit_checkin(JWT,uid,editTime,timesstamp,checkin)
+                  }
+                  load_checkins(setRows,uid)
                   setMode("none")
                 }}>
                   Übernehmen

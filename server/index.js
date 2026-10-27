@@ -506,6 +506,7 @@ validation.documented_get(
         res.status(200).json(data)
     }
 )
+
 validation.validated_post(
     app,
     "/api/edit/delete","deletes a checkin entry",
@@ -537,8 +538,98 @@ validation.validated_post(
         let modified_by = req.uid
         let timestamp = req.body["timestamp"]
         
-        console.log(modified_by)
+        let last_state = await db.get_is_checkin(affected_user,timestamp)
         await db.delete_checkin(affected_user,timestamp/1000)
+        await db.log_delete(modified_by,affected_user,timestamp,last_state)
+        res.status(200).json({
+            sucsessful:true
+        })
+    }
+)
+validation.validated_post(
+    app,
+    "/api/edit/add","adds a checkin entry",
+    undefined,
+    "admin",
+    {
+        type:"object",
+        required: ["user_id", "timestamp","checkin"],
+        properties:{
+            "user_id":{
+                type:"string"
+            },
+            "timestamp":{
+                type:"integer"
+            },
+            "chackin":{
+                type:"boolean"
+            }
+        }
+    },
+    {
+        type: "object",
+        properties:{
+            sucsessful:{
+                type:"boolean"
+            }
+        }
+    },
+    true,[middlewares.authenticate("admin")],
+    async (req, res) => {
+        let affected_user = req.body["user_id"]
+        let modified_by = req.uid
+        let timestamp = req.body["timestamp"]
+        let checkin = req.body["checkin"]
+        await db.add_checkin_event(affected_user,timestamp/1000,checkin)
+        await db.log_create(modified_by,affected_user,timestamp,checkin)
+        res.status(200).json({
+            sucsessful:true
+        })
+    }
+)
+validation.validated_post(
+    app,
+    "/api/edit/edit","editss a checkin entry",
+    undefined,
+    "admin",
+    {
+        type:"object",
+        required: ["user_id", "source_timestamp","timestamp","checkin"],
+        properties:{
+            "user_id":{
+                type:"string"
+            },
+            "source_timestamp":{
+                type:"integer"
+            },
+            "timestamp":{
+                type:"integer"
+            },
+            "chackin":{
+                type:"boolean"
+            }
+        }
+    },
+    {
+        type: "object",
+        properties:{
+            sucsessful:{
+                type:"boolean"
+            }
+        }
+    },
+    true,[middlewares.authenticate("admin")],
+    async (req, res) => {
+        let affected_user = req.body["user_id"]
+        let modified_by = req.uid
+        let source_timestamp = req.body["source_timestamp"]
+        let timestamp = req.body["timestamp"]
+        let checkin = req.body["checkin"]
+
+        let last_state = await db.get_is_checkin(affected_user,source_timestamp)
+        
+        await db.edit_checkin_event(affected_user,source_timestamp/1000,timestamp/1000,checkin)
+        await db.log_edit(modified_by,affected_user,source_timestamp,last_state,timestamp,checkin)
         res.status(200).json({
             sucsessful:true
         })
