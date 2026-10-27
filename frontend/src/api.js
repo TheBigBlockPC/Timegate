@@ -226,3 +226,19 @@ export async function get_role(jwt){
     let role = (await uid_res.json())["role"]
     return role
 }
+
+export async function change_password(jwt,password){
+    let create_res = await fetch(`${API_base}/change_password`, {
+        cache: "no-store",
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            'Authorization': 'Bearer '+jwt
+        },
+        body: JSON.stringify({
+            password: password
+        })
+    })
+    if(!create_res.ok) return false
+    return true
+}

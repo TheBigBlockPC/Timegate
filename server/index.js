@@ -658,6 +658,39 @@ validation.validated_post(
     }
 )
 
+// user account API
+validation.validated_post(
+    app,
+    "/api/change_password","changes the password of the current account",
+    undefined,
+    "user",
+    {
+        type: "object",
+        properties: {
+            "password":{
+                type:"string"
+            }
+        }
+    },
+    {
+        type: "object",
+        properties:{
+            sucsessful:{
+                type:"boolean"
+            }
+        }
+    },
+    true,[middlewares.authenticate("*")],
+    async (req, res) => {
+        let uid = req.uid
+        let password = req.body["password"]
+        await db.set_password(uid,password)
+        res.status(200).json({
+            sucsessful:true
+        })
+    }
+)
+
 app.get("/api/export/download",middlewares.authenticate_get("admin"),async (req,res)=>{
     const { start,end,uid } = req.query;
     const start_timestamp = new Date(Number(start))
