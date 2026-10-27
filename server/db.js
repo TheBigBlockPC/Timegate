@@ -48,6 +48,15 @@ async function init(){
         "Now_Checkin BOOLEAN" +
         ");"
     )
+    let res = await pool.query(
+        "SELECT 1 FROM Users "+
+        "WHERE Name=\"Admin\""
+    )
+    if(res.length == 0){
+        console.log("no default admin, creating admin profile")
+        await create_user("Admin",null,"admin")
+    }
+
 }
 
 async function create_user(name,card_id,role){
