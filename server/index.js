@@ -767,6 +767,8 @@ function getLocalIP() {
     return 'localhost';
 }
 
+app.use(express.static("./dist"))
+
 app.listen(PORT,"0.0.0.0", () => {
     //let date = new Date(2026,8,28,0,0,0,0);
     //db.get_checkins("9cc86fc8-b9be-436d-aba9-e6015bfdf27b",date.getTime());
