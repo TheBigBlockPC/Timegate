@@ -45,7 +45,7 @@ export function Export({name,uid}){
             setError("Enddatum ist vor dem Startdatum")
             return
           }
-          let download_URL = new URL("http://192.168.61.92:3000/api/export/download")
+          let download_URL = new URL("/api/export/download")
           let JWT = getJWT()
           download_URL.searchParams.append("start",start)
           download_URL.searchParams.append("end",end + 23*hour + 59*minute)

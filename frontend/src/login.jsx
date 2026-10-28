@@ -14,7 +14,7 @@ import Stack from '@mui/material/Stack';
 import MuiCard from '@mui/material/Card';
 import { styled } from '@mui/material/styles';
 import { setJWT } from './state'
-const API_base = "http://192.168.61.92:3000/api"
+const API_base = "/api"
 
 const Card = styled(MuiCard)(({ theme }) => ({
   display: 'flex',

@@ -1,4 +1,4 @@
-const API_base = "http://192.168.61.92:3000/api"
+const API_base = "/api"
 
 export async function get_checkins(jwt,timestamp,user_ID){
     let checkins_res = await fetch(`${API_base}/checkins`, {
