@@ -9,6 +9,12 @@ npm run build
 in `./server` run
 ```
 npm install
+mkdir -p certs
+
+openssl req -x509 -newkey rsa:2048 -nodes \
+  -keyout certs/key.pem \
+  -out certs/cert.pem \
+  -subj "/CN=localhost" \
 ```
 
 **set a default password**  

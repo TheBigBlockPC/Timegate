@@ -3,18 +3,13 @@ const cors = require('cors');
 const db = require("./db")
 const os = require('os');
 const swaggerUi = require('swagger-ui-express');
-
 const auth = require("./auth");
 const aliases = require("./aliases");
-
 const app = express();
-
 const fs = require('fs');
-
 const validation = require("./validation")
-
 const middlewares = require("./middlewares")
-
+const https = require("node:https");
 function getMacFromIp(targetIp) {
   try {
     // Read the Linux kernel's ARP table directly
@@ -769,9 +764,12 @@ function getLocalIP() {
 
 app.use(express.static("./dist"))
 
-app.listen(PORT,"0.0.0.0", () => {
-    //let date = new Date(2026,8,28,0,0,0,0);
-    //db.get_checkins("9cc86fc8-b9be-436d-aba9-e6015bfdf27b",date.getTime());
+const options = {
+    key: fs.readFileSync("./certs/key.pem"),
+    cert: fs.readFileSync("./certs/cert.pem"),
+};
+
+https.createServer(options, app).listen(PORT,"0.0.0.0", () => {
     const ip = getLocalIP();
     console.log(`Server running at:`);
     console.log(`    Local:     https://localhost:${PORT}`);
